@@ -771,13 +771,325 @@ __modules["Theme"] = function()
 end
 
 __modules["Icons"] = function()
-    -- Reconnect Glass Hub :: Pure Roblox Geometric Vector Icon System
-    -- 100% built from Frame/UICorner/UIStroke primitives (plus optional rbxassetid:// support).
-    -- GUARANTEED zero missing-glyph boxes ("[]") on Android, iOS, macOS, and Windows!
+    -- Reconnect Glass Hub :: 3-Tier Reconnect Icon Pack Engine (60+ Icons • 150+ Aliases)
+    -- Visual Language: reconnect_user_dashboard solid soft-squircle negative-space icons
+    --
+    -- Resolution order (instant display, zero blank frames):
+    --   1. Direct "rbxassetid://" or "rbxasset://" URL passed by caller
+    --   2. Cached custom PNG from reconnect_user_dashboard via getcustomasset() (64x64 pure white)
+    --   3. Built-in verified Roblox rbxassetid:// pack (40+ crisp icons from Reconnect)
+    --      + background async fetch from IconBaseUrl -> seamless live swap to custom squircle PNG
+    --   4. Minimal geometric vector fallback (only if offline & icon has no rbxassetid fallback)
 
     local Icons = {}
 
-    local function makeBar(parent, w, h, x, y, rot, col, radius)
+    local CACHE_DIR = "ReconnectGlassHub/icons_v1"
+    local BASE_URL = "https://app.reconnect-tool.top/assets/icons/hub/png"
+    local ENABLE_REMOTE_PACK = true
+
+    -- Verified crisp white Roblox rbxassetid:// icons (instant display, ImageColor3 tintable!)
+    Icons.Assets = {
+        -- Brand & Navigation
+        reconnect       = "rbxassetid://91982981915215",
+        home            = "rbxassetid://98755624629571",
+        explore         = "rbxassetid://139929981863901",
+        settings        = "rbxassetid://80758916183665",
+        scripts         = "rbxassetid://90496405707281",
+        docs            = "rbxassetid://90496405707281",
+        terminal        = "rbxassetid://72664649203050",
+        remote          = "rbxassetid://72664649203050",
+        sliders         = "rbxassetid://80758916183665",
+
+        -- Player, Movement & Combat
+        player          = "rbxassetid://81589895647169",
+        users           = "rbxassetid://81589895647169",
+        bolt            = "rbxassetid://130551565616516",
+        rocket          = "rbxassetid://87412317685854",
+        target          = "rbxassetid://87563802520297",
+        sword           = "rbxassetid://87563802520297",
+        radar           = "rbxassetid://87563802520297",
+        crown           = "rbxassetid://136141469398409",
+        trophy          = "rbxassetid://136141469398409",
+        star            = "rbxassetid://136141469398409",
+        flame           = "rbxassetid://130551565616516",
+        ghost           = "rbxassetid://100033680381365",
+        teleport        = "rbxassetid://95107167260947",
+        compass         = "rbxassetid://95107167260947",
+        map             = "rbxassetid://95107167260947",
+
+        -- Visuals, World & Glass
+        world           = "rbxassetid://114238209622913",
+        eye             = "rbxassetid://100033680381365",
+        ["eye-off"]     = "rbxassetid://100033680381365",
+        lab             = "rbxassetid://136141469398409",
+        drop            = "rbxassetid://114238209622913",
+        palette         = "rbxassetid://139929981863901",
+        layers          = "rbxassetid://139929981863901",
+        sun             = "rbxassetid://130551565616516",
+        moon            = "rbxassetid://121808839832144",
+        camera          = "rbxassetid://100033680381365",
+
+        -- System, Security & Network
+        shield          = "rbxassetid://87354736164608",
+        lock            = "rbxassetid://134724289526879",
+        unlock          = "rbxassetid://93597915325122",
+        key             = "rbxassetid://134724289526879",
+        server          = "rbxassetid://92188766517878",
+        wifi            = "rbxassetid://104669375183960",
+        cpu             = "rbxassetid://77549309870247",
+        memory          = "rbxassetid://126791525623846",
+        activity        = "rbxassetid://94212016861936",
+        clock           = "rbxassetid://121808839832144",
+        power           = "rbxassetid://96479131758775",
+        logout          = "rbxassetid://96479131758775",
+
+        -- Actions, Controls & Feedback
+        play            = "rbxassetid://135609604299893",
+        pause           = "rbxassetid://74873705394436",
+        stop            = "rbxassetid://74873705394436",
+        refresh         = "rbxassetid://138133190015277",
+        check           = "rbxassetid://93898873302694",
+        close           = "rbxassetid://110786993356448",
+        minimize        = "rbxassetid://118026365011536",
+        trash           = "rbxassetid://109843431391323",
+        save            = "rbxassetid://126116963775616",
+        download        = "rbxassetid://126116963775616",
+        upload          = "rbxassetid://126116963775616",
+        copy            = "rbxassetid://90496405707281",
+        edit            = "rbxassetid://90496405707281",
+        folder          = "rbxassetid://90496405707281",
+        bell            = "rbxassetid://97392696311902",
+        info            = "rbxassetid://124560466474914",
+        warn            = "rbxassetid://125920361880643",
+        ["chevron-down"]  = "rbxassetid://134243273101015",
+        ["chevron-up"]    = "rbxassetid://122444883127455",
+        ["chevron-right"] = "rbxassetid://92473583511724",
+        ["arrow-right"]   = "rbxassetid://113692007244654",
+        updown          = "rbxassetid://134243273101015",
+    }
+
+    -- 60+ canonical pack icons hosted by reconnect_user_dashboard
+    Icons.PackNames = {
+        "activity", "bell", "bolt", "camera", "check", "chevron-down", "chevron-right",
+        "clock", "close", "compass", "copy", "cpu", "crown", "discord", "docs",
+        "download", "drop", "edit", "explore", "eye", "eye-off", "filter", "flame",
+        "folder", "gamepad", "ghost", "gift", "heart", "home", "info", "key", "lab",
+        "layers", "link", "lock", "logout", "magnet", "map", "menu", "minimize",
+        "moon", "palette", "pause", "player", "play", "plus", "power", "radar",
+        "reconnect", "refresh", "remote", "rocket", "save", "scripts", "search",
+        "server", "settings", "shield", "shop", "skull", "sliders", "star", "stop",
+        "sun", "sword", "target", "teleport", "terminal", "trash", "trophy", "unlock",
+        "updown", "upload", "users", "warn", "wifi", "world",
+    }
+
+    -- Friendly aliases so script hub authors can write natural names
+    Icons.Aliases = {
+        house = "home", dashboard = "explore", grid = "explore", apps = "explore", hub = "explore",
+        monitor = "remote", screen = "remote", display = "remote",
+        ["device-slots"] = "server", nodes = "server", hwid = "server", servers = "server",
+        accounts = "users", players = "users", team = "users",
+        ["file-text"] = "scripts", script = "scripts", lua = "scripts",
+        vip = "crown", subscriptions = "crown", premium = "crown", admin = "crown",
+        buy = "shop", store = "shop", bag = "shop", inventory = "shop",
+        redeem = "gift", reward = "gift", crate = "gift",
+        cookie = "shield", protect = "shield", guard = "shield", antiafk = "shield", antikick = "shield",
+        cog = "settings", gear = "settings", preferences = "settings",
+        notify = "bell", notification = "bell", alert = "bell",
+        exit = "logout", leave = "logout", portal = "logout",
+        profile = "player", user = "player", character = "player", avatar = "player",
+        privacy = "lock", secure = "lock", locked = "lock",
+        code = "terminal", console = "terminal", executor = "terminal", cli = "terminal",
+        book = "docs", guide = "docs", wiki = "docs",
+        zap = "bolt", setup = "bolt", boost = "bolt", movement = "bolt", speed = "bolt", fps = "bolt",
+        config = "sliders", tune = "sliders", controls = "sliders",
+        spark = "lab", sparkles = "lab", material = "lab", magic = "lab",
+        globe = "world", earth = "world", serverhop = "world", region = "world",
+        esp = "eye", vision = "eye", visible = "eye", visuals = "eye",
+        hide = "eye-off", invisible = "eye-off", stealth = "eye-off",
+        fullbright = "sun", day = "sun", light = "sun", brightness = "sun",
+        dark = "moon", night = "moon", sleep = "moon",
+        droplet = "drop", glass = "drop", blur = "drop", liquid = "drop",
+        theme = "palette", color = "palette", paint = "palette",
+        fov = "camera", screenshot = "camera", freecam = "camera",
+        stack = "layers", ui = "layers", windows = "layers", cube = "layers",
+        combat = "sword", attack = "sword", killaura = "sword", weapon = "sword", pvp = "sword",
+        crosshair = "target", aim = "target", aimbot = "target", silentaim = "target",
+        kill = "skull", danger = "skull", boss = "skull",
+        fire = "flame", hot = "flame", rage = "flame",
+        scanner = "radar", sonar = "radar", tracker = "radar",
+        autofarm = "magnet", collect = "magnet", pull = "magnet", bring = "magnet",
+        game = "gamepad", controller = "gamepad",
+        noclip = "ghost", phase = "ghost", spectate = "ghost", phantom = "ghost",
+        fly = "rocket", launch = "rocket", fast = "rocket",
+        ["map-pin"] = "teleport", pin = "teleport", waypoint = "teleport", location = "teleport",
+        navigate = "compass", direction = "compass",
+        health = "heart", godmode = "heart", heal = "heart", favorite = "heart",
+        leaderboard = "trophy", rank = "trophy",
+        network = "wifi", ping = "wifi", connection = "wifi", signal = "wifi",
+        ram = "cpu", hardware = "cpu", performance = "cpu",
+        pulse = "activity", telemetry = "activity", stats = "activity", chart = "activity",
+        time = "clock", timer = "clock", schedule = "clock",
+        shutdown = "power", unload = "power",
+        keybind = "key", license = "key", auth = "key", token = "key",
+        run = "play", execute = "play", start = "play",
+        reload = "refresh", rejoin = "refresh", sync = "refresh", reset = "refresh",
+        find = "search", magnify = "search", lookup = "search",
+        clipboard = "copy", duplicate = "copy",
+        delete = "trash", clear = "trash", remove = "trash",
+        pencil = "edit", rename = "edit", write = "edit",
+        url = "link", webhook = "link",
+        bookmark = "star", featured = "star", fav = "star",
+        success = "check", ok = "check", done = "check",
+        x = "close", cancel = "close", dismiss = "close",
+        minus = "minimize", collapse = "minimize",
+        add = "plus", new = "plus", create = "plus",
+        hamburger = "menu", drawer = "menu", bars = "menu",
+        select = "updown", sort = "updown", dropdown = "updown",
+        warning = "warn", caution = "warn", error = "warn",
+        about = "info", help = "info",
+        community = "discord", chat = "discord",
+        logo = "reconnect", brand = "reconnect",
+    }
+
+    local packSet = {}
+    for _, n in ipairs(Icons.PackNames) do
+        packSet[n] = true
+    end
+
+    local customAssetCache = {} -- canonicalName -> customAssetUri
+    local inflightFetches = {}  -- canonicalName -> { ImageLabel, ... }
+    local failedFetches = {}    -- canonicalName -> true
+
+    local function getCustomAssetFn()
+        return (typeof(getcustomasset) == "function" and getcustomasset)
+            or (typeof(getsynasset) == "function" and getsynasset)
+            or nil
+    end
+
+    local function canCacheRemote()
+        return ENABLE_REMOTE_PACK
+            and getCustomAssetFn() ~= nil
+            and typeof(writefile) == "function"
+            and typeof(isfile) == "function"
+    end
+
+    local function ensureCacheFolder()
+        if typeof(isfolder) == "function" and typeof(makefolder) == "function" then
+            if not isfolder("ReconnectGlassHub") then
+                pcall(makefolder, "ReconnectGlassHub")
+            end
+            if not isfolder(CACHE_DIR) then
+                pcall(makefolder, CACHE_DIR)
+            end
+        end
+    end
+
+    function Icons.ResolveName(name)
+        if typeof(name) ~= "string" then
+            return "lab"
+        end
+        if string.sub(name, 1, 13) == "rbxassetid://" or string.sub(name, 1, 11) == "rbxasset://" then
+            return name
+        end
+        local lower = string.lower(name)
+        return Icons.Aliases[lower] or lower
+    end
+
+    function Icons.SetBaseUrl(url)
+        if typeof(url) == "string" and #url > 0 then
+            BASE_URL = string.gsub(url, "/+$", "")
+            table.clear(failedFetches)
+        end
+    end
+
+    function Icons.SetRemoteEnabled(enabled)
+        ENABLE_REMOTE_PACK = enabled and true or false
+    end
+
+    function Icons.Register(name, assetId)
+        if typeof(name) == "string" and typeof(assetId) == "string" then
+            Icons.Assets[string.lower(name)] = assetId
+        end
+    end
+
+    function Icons.List()
+        local copy = {}
+        for i = 1, #Icons.PackNames do
+            copy[i] = Icons.PackNames[i]
+        end
+        return copy
+    end
+
+    -- Try to resolve a cached local PNG immediately via getcustomasset
+    local function getCachedCustomAsset(canonical)
+        if customAssetCache[canonical] then
+            return customAssetCache[canonical]
+        end
+        if not canCacheRemote() or not packSet[canonical] then
+            return nil
+        end
+        local path = CACHE_DIR .. "/" .. canonical .. ".png"
+        local okExists, exists = pcall(isfile, path)
+        if okExists and exists then
+            local fn = getCustomAssetFn()
+            local okUri, uri = pcall(fn, path)
+            if okUri and typeof(uri) == "string" and #uri > 0 then
+                customAssetCache[canonical] = uri
+                return uri
+            end
+        end
+        return nil
+    end
+
+    -- Asynchronously download the 64x64 pure-white squircle PNG from reconnect_user_dashboard
+    local function fetchRemoteIconAsync(canonical, imgLabel)
+        if not canCacheRemote() or not packSet[canonical] or failedFetches[canonical] then
+            return
+        end
+        if inflightFetches[canonical] then
+            table.insert(inflightFetches[canonical], imgLabel)
+            return
+        end
+        inflightFetches[canonical] = { imgLabel }
+
+        task.spawn(function()
+            local url = BASE_URL .. "/" .. canonical .. ".png"
+            local okHttp, body = pcall(function()
+                return game:HttpGet(url)
+            end)
+
+            -- Validate PNG magic header (\137PNG) so a 404 HTML page is never cached!
+            if okHttp and typeof(body) == "string" and #body > 32 and string.sub(body, 1, 4) == "\137PNG" then
+                ensureCacheFolder()
+                local path = CACHE_DIR .. "/" .. canonical .. ".png"
+                local okWrite = pcall(writefile, path, body)
+                if okWrite then
+                    local fn = getCustomAssetFn()
+                    local okUri, uri = pcall(fn, path)
+                    if okUri and typeof(uri) == "string" and #uri > 0 then
+                        customAssetCache[canonical] = uri
+                        local waiters = inflightFetches[canonical]
+                        if waiters then
+                            for _, lbl in ipairs(waiters) do
+                                if lbl and lbl.Parent then
+                                    lbl.Image = uri
+                                    lbl.ImageTransparency = 0
+                                end
+                            end
+                        end
+                        inflightFetches[canonical] = nil
+                        return
+                    end
+                end
+            end
+
+            failedFetches[canonical] = true
+            inflightFetches[canonical] = nil
+        end)
+    end
+
+    -- Minimal crisp vector fallback (only used for icons like "menu", "search", "plus" if remote PNG isn't reachable)
+    local function makeBar(parent, w, h, x, y, rot, col)
         local f = Instance.new("Frame")
         f.AnchorPoint = Vector2.new(0.5, 0.5)
         f.Position = UDim2.fromScale(x, y)
@@ -787,15 +1099,13 @@ __modules["Icons"] = function()
         f.BorderSizePixel = 0
         f.ZIndex = parent.ZIndex + 1
         f.Parent = parent
-        if radius ~= 0 then
-            local c = Instance.new("UICorner")
-            c.CornerRadius = UDim.new(1, 0)
-            c.Parent = f
-        end
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(1, 0)
+        c.Parent = f
         return f
     end
 
-    local function makeRing(parent, w, h, x, y, thickness, col, cornerRadius)
+    local function makeRing(parent, w, h, x, y, thickness, col)
         local f = Instance.new("Frame")
         f.AnchorPoint = Vector2.new(0.5, 0.5)
         f.Position = UDim2.fromScale(x, y)
@@ -805,31 +1115,32 @@ __modules["Icons"] = function()
         f.ZIndex = parent.ZIndex + 1
         f.Parent = parent
         local c = Instance.new("UICorner")
-        c.CornerRadius = cornerRadius or UDim.new(1, 0)
+        c.CornerRadius = UDim.new(1, 0)
         c.Parent = f
         local s = Instance.new("UIStroke")
         s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         s.Color = col
         s.Thickness = thickness or 1.6
         s.Parent = f
-        return f, s
+        return f
     end
 
-    local function applyColorToTree(root, color)
-        for _, desc in ipairs(root:GetDescendants()) do
-            if desc:IsA("Frame") and desc.BackgroundTransparency < 1 then
-                desc.BackgroundColor3 = color
-            elseif desc:IsA("UIStroke") then
-                desc.Color = color
-            elseif desc:IsA("TextLabel") then
-                desc.TextColor3 = color
-            elseif desc:IsA("ImageLabel") then
-                desc.ImageColor3 = color
-            end
+    local function drawMinimalVector(holder, canonical, col)
+        if canonical == "menu" then
+            makeBar(holder, 0.78, 0.13, 0.5, 0.25, 0, col)
+            makeBar(holder, 0.78, 0.13, 0.5, 0.50, 0, col)
+            makeBar(holder, 0.78, 0.13, 0.5, 0.75, 0, col)
+        elseif canonical == "search" then
+            makeRing(holder, 0.56, 0.56, 0.42, 0.42, 1.7, col)
+            makeBar(holder, 0.36, 0.14, 0.75, 0.75, 45, col)
+        elseif canonical == "plus" then
+            makeBar(holder, 0.72, 0.14, 0.5, 0.5, 0, col)
+            makeBar(holder, 0.14, 0.72, 0.5, 0.5, 0, col)
+        else
+            makeRing(holder, 0.64, 0.64, 0.5, 0.5, 1.6, col)
         end
     end
 
-    -- Set icon color regardless of whether it's a Vector Frame, TextLabel, or ImageLabel
     function Icons.SetColor(iconObj, color)
         if not iconObj or not iconObj.Parent then return end
         if iconObj:IsA("ImageLabel") then
@@ -837,180 +1148,99 @@ __modules["Icons"] = function()
         elseif iconObj:IsA("TextLabel") then
             iconObj.TextColor3 = color
         else
-            applyColorToTree(iconObj, color)
-        end
-    end
-
-    local function drawVector(container, name, col)
-        local n = tostring(name or "dot")
-
-        if n == "close" then
-            makeBar(container, 0.78, 0.13, 0.5, 0.5, 45, col)
-            makeBar(container, 0.78, 0.13, 0.5, 0.5, -45, col)
-
-        elseif n == "minimize" or n == "minus" then
-            makeBar(container, 0.72, 0.13, 0.5, 0.5, 0, col)
-
-        elseif n == "plus" then
-            makeBar(container, 0.72, 0.13, 0.5, 0.5, 0, col)
-            makeBar(container, 0.13, 0.72, 0.5, 0.5, 0, col)
-
-        elseif n == "menu" or n == "sliders" then
-            makeBar(container, 0.78, 0.11, 0.5, 0.26, 0, col)
-            makeBar(container, 0.78, 0.11, 0.5, 0.50, 0, col)
-            makeBar(container, 0.78, 0.11, 0.5, 0.74, 0, col)
-
-        elseif n == "home" then
-            makeBar(container, 0.56, 0.12, 0.33, 0.36, -40, col)
-            makeBar(container, 0.56, 0.12, 0.67, 0.36, 40, col)
-            makeRing(container, 0.58, 0.44, 0.5, 0.68, 1.5, col, UDim.new(0, 2))
-
-        elseif n == "scripts" or n == "code" or n == "terminal" then
-            makeBar(container, 0.42, 0.11, 0.28, 0.38, 42, col)
-            makeBar(container, 0.42, 0.11, 0.28, 0.62, -42, col)
-            makeBar(container, 0.38, 0.11, 0.70, 0.68, 0, col)
-
-        elseif n == "player" then
-            makeRing(container, 0.38, 0.38, 0.5, 0.30, 1.5, col)
-            makeRing(container, 0.70, 0.36, 0.5, 0.78, 1.5, col, UDim.new(0.5, 0))
-
-        elseif n == "world" or n == "globe" then
-            makeRing(container, 0.78, 0.78, 0.5, 0.5, 1.5, col)
-            makeBar(container, 0.74, 0.09, 0.5, 0.5, 0, col)
-            makeRing(container, 0.38, 0.76, 0.5, 0.5, 1.2, col)
-
-        elseif n == "lab" or n == "spark" or n == "star" or n == "material" then
-            -- Crisp 4-point crystal diamond sparkle
-            makeBar(container, 0.78, 0.14, 0.5, 0.5, 0, col)
-            makeBar(container, 0.14, 0.78, 0.5, 0.5, 0, col)
-            local d = makeBar(container, 0.38, 0.38, 0.5, 0.5, 45, col, 0)
-            local dc = Instance.new("UICorner")
-            dc.CornerRadius = UDim.new(0, 2)
-            dc.Parent = d
-
-        elseif n == "settings" then
-            -- Crisp hollow gear ring with small outer teeth (never a solid dot!)
-            makeRing(container, 0.56, 0.56, 0.5, 0.5, 1.7, col)
-            makeBar(container, 0.14, 0.20, 0.50, 0.14, 0, col)
-            makeBar(container, 0.14, 0.20, 0.50, 0.86, 0, col)
-            makeBar(container, 0.20, 0.14, 0.14, 0.50, 0, col)
-            makeBar(container, 0.20, 0.14, 0.86, 0.50, 0, col)
-            makeBar(container, 0.13, 0.18, 0.24, 0.24, -45, col)
-            makeBar(container, 0.13, 0.18, 0.76, 0.76, -45, col)
-            makeBar(container, 0.13, 0.18, 0.76, 0.24, 45, col)
-            makeBar(container, 0.13, 0.18, 0.24, 0.76, 45, col)
-
-        elseif n == "search" then
-            makeRing(container, 0.56, 0.56, 0.42, 0.42, 1.6, col)
-            makeBar(container, 0.36, 0.13, 0.74, 0.74, 45, col)
-
-        elseif n == "refresh" then
-            makeRing(container, 0.72, 0.72, 0.5, 0.5, 1.6, col)
-            makeBar(container, 0.28, 0.12, 0.78, 0.26, 45, col)
-            makeBar(container, 0.28, 0.12, 0.66, 0.18, -35, col)
-
-        elseif n == "play" then
-            makeBar(container, 0.14, 0.68, 0.32, 0.5, 0, col)
-            makeBar(container, 0.56, 0.13, 0.56, 0.35, 32, col)
-            makeBar(container, 0.56, 0.13, 0.56, 0.65, -32, col)
-
-        elseif n == "copy" then
-            makeRing(container, 0.52, 0.58, 0.40, 0.40, 1.4, col, UDim.new(0, 3))
-            makeRing(container, 0.52, 0.58, 0.62, 0.62, 1.4, col, UDim.new(0, 3))
-
-        elseif n == "check" then
-            makeBar(container, 0.36, 0.13, 0.32, 0.60, 45, col)
-            makeBar(container, 0.66, 0.13, 0.62, 0.48, -48, col)
-
-        elseif n == "shield" then
-            makeRing(container, 0.68, 0.76, 0.5, 0.5, 1.6, col, UDim.new(0, 4))
-            makeBar(container, 0.12, 0.44, 0.5, 0.5, 0, col)
-
-        elseif n == "bolt" or n == "movement" then
-            makeBar(container, 0.48, 0.13, 0.46, 0.32, -55, col)
-            makeBar(container, 0.46, 0.12, 0.50, 0.50, 0, col)
-            makeBar(container, 0.48, 0.13, 0.54, 0.68, -55, col)
-
-        elseif n == "eye" or n == "visuals" then
-            makeRing(container, 0.84, 0.50, 0.5, 0.5, 1.5, col)
-            makeBar(container, 0.26, 0.26, 0.5, 0.5, 0, col)
-
-        elseif n == "sun" then
-            makeBar(container, 0.38, 0.38, 0.5, 0.5, 0, col)
-            makeBar(container, 0.11, 0.88, 0.5, 0.5, 0, col)
-            makeBar(container, 0.88, 0.11, 0.5, 0.5, 0, col)
-
-        elseif n == "moon" then
-            makeRing(container, 0.70, 0.70, 0.5, 0.5, 1.8, col)
-            makeBar(container, 0.34, 0.34, 0.62, 0.38, 0, col)
-
-        elseif n == "drop" then
-            local d = makeBar(container, 0.48, 0.48, 0.5, 0.58, 45, col, 0)
-            local dc = Instance.new("UICorner")
-            dc.CornerRadius = UDim.new(0.42, 0)
-            dc.Parent = d
-            makeBar(container, 0.24, 0.34, 0.5, 0.32, 0, col)
-
-        elseif n == "key" then
-            makeRing(container, 0.42, 0.42, 0.32, 0.5, 1.5, col)
-            makeBar(container, 0.44, 0.12, 0.68, 0.5, 0, col)
-            makeBar(container, 0.12, 0.24, 0.78, 0.60, 0, col)
-
-        elseif n == "trash" then
-            makeBar(container, 0.72, 0.11, 0.5, 0.26, 0, col)
-            makeRing(container, 0.56, 0.56, 0.5, 0.60, 1.4, col, UDim.new(0, 2))
-
-        elseif n == "warn" then
-            makeBar(container, 0.14, 0.44, 0.5, 0.38, 0, col)
-            makeBar(container, 0.16, 0.16, 0.5, 0.74, 0, col)
-
-        elseif n == "info" then
-            makeBar(container, 0.16, 0.16, 0.5, 0.26, 0, col)
-            makeBar(container, 0.14, 0.42, 0.5, 0.60, 0, col)
-
-        elseif n == "windows" or n == "cube" then
-            makeRing(container, 0.74, 0.64, 0.5, 0.5, 1.5, col, UDim.new(0, 3))
-            makeBar(container, 0.70, 0.10, 0.5, 0.34, 0, col)
-
-        elseif n == "updown" then
-            makeBar(container, 0.36, 0.12, 0.38, 0.34, -40, col)
-            makeBar(container, 0.36, 0.12, 0.62, 0.34, 40, col)
-            makeBar(container, 0.36, 0.12, 0.38, 0.66, 40, col)
-            makeBar(container, 0.36, 0.12, 0.62, 0.66, -40, col)
-
-        else
-            makeBar(container, 0.42, 0.42, 0.5, 0.5, 0, col)
+            for _, desc in ipairs(iconObj:GetDescendants()) do
+                if desc:IsA("ImageLabel") then
+                    desc.ImageColor3 = color
+                elseif desc:IsA("Frame") and desc.BackgroundTransparency < 1 then
+                    desc.BackgroundColor3 = color
+                elseif desc:IsA("UIStroke") then
+                    desc.Color = color
+                elseif desc:IsA("TextLabel") then
+                    desc.TextColor3 = color
+                end
+            end
         end
     end
 
     function Icons.Create(parent, iconName, sizePx, color)
-        sizePx = sizePx or 15
+        sizePx = sizePx or 16
         color = color or Color3.fromRGB(245, 248, 255)
+        local canonical = Icons.ResolveName(iconName)
 
-        if typeof(iconName) == "string" and string.sub(iconName, 1, 13) == "rbxassetid://" then
+        -- Direct rbxassetid:// / rbxasset:// passthrough
+        if string.sub(canonical, 1, 13) == "rbxassetid://" or string.sub(canonical, 1, 11) == "rbxasset://" then
             local img = Instance.new("ImageLabel")
             img.Name = "Icon"
             img.BackgroundTransparency = 1
             img.Size = UDim2.fromOffset(sizePx, sizePx)
-            img.Image = iconName
+            img.Image = canonical
             img.ImageColor3 = color
             img.ScaleType = Enum.ScaleType.Fit
+            img.ZIndex = (parent and parent.ZIndex or 4) + 1
             img.Parent = parent
             return img, "Image"
         end
 
+        -- Check instant cached dashboard PNG first, then instant verified rbxassetid://
+        local cachedUri = getCachedCustomAsset(canonical)
+        local fallbackAsset = Icons.Assets[canonical]
+
+        if cachedUri or fallbackAsset then
+            local img = Instance.new("ImageLabel")
+            img.Name = "Icon_" .. canonical
+            img.BackgroundTransparency = 1
+            img.Size = UDim2.fromOffset(sizePx, sizePx)
+            img.Image = cachedUri or fallbackAsset
+            img.ImageColor3 = color
+            img.ScaleType = Enum.ScaleType.Fit
+            img.ZIndex = (parent and parent.ZIndex or 4) + 1
+            img.Parent = parent
+
+            -- Upgrade seamlessly to the dashboard squircle PNG once downloaded
+            if not cachedUri and packSet[canonical] then
+                fetchRemoteIconAsync(canonical, img)
+            end
+            return img, "Image"
+        end
+
+        -- Minimal crisp vector fallback + optional background PNG upgrade
         local holder = Instance.new("Frame")
-        holder.Name = "Icon_" .. tostring(iconName or "dot")
+        holder.Name = "Icon_" .. canonical
         holder.BackgroundTransparency = 1
         holder.Size = UDim2.fromOffset(sizePx, sizePx)
         holder.ZIndex = (parent and parent.ZIndex or 4) + 1
         holder.Parent = parent
 
-        drawVector(holder, iconName, color)
+        drawMinimalVector(holder, canonical, color)
+
+        if canCacheRemote() and packSet[canonical] and not failedFetches[canonical] then
+            local overlayImg = Instance.new("ImageLabel")
+            overlayImg.Name = "RemoteUpgrade"
+            overlayImg.BackgroundTransparency = 1
+            overlayImg.Size = UDim2.fromScale(1, 1)
+            overlayImg.Image = ""
+            overlayImg.ImageTransparency = 1
+            overlayImg.ImageColor3 = color
+            overlayImg.ScaleType = Enum.ScaleType.Fit
+            overlayImg.ZIndex = holder.ZIndex + 2
+            overlayImg.Parent = holder
+
+            overlayImg:GetPropertyChangedSignal("Image"):Connect(function()
+                if overlayImg.Image ~= "" then
+                    for _, child in ipairs(holder:GetChildren()) do
+                        if child ~= overlayImg then
+                            child:Destroy()
+                        end
+                    end
+                end
+            end)
+            fetchRemoteIconAsync(canonical, overlayImg)
+        end
+
         return holder, "Vector"
     end
 
-    -- Apple Settings-style rounded colored icon badge (as seen in rust-glass settings.jpg)
+    -- Apple Settings-style rounded colored icon badge
     function Icons.CreateBadge(parent, iconName, bgColor, sizePx)
         sizePx = sizePx or 26
         local badge = Instance.new("Frame")
@@ -1033,7 +1263,7 @@ __modules["Icons"] = function()
         })
         grad.Parent = badge
 
-        local icon, kind = Icons.Create(badge, iconName, math.floor(sizePx * 0.58), Color3.fromRGB(255, 255, 255))
+        local icon, kind = Icons.Create(badge, iconName, math.floor(sizePx * 0.62), Color3.fromRGB(255, 255, 255))
         icon.AnchorPoint = Vector2.new(0.5, 0.5)
         icon.Position = UDim2.fromScale(0.5, 0.5)
 
@@ -3404,7 +3634,8 @@ __modules["Inputs"] = function()
             scroll.BackgroundTransparency = 1
             scroll.BorderSizePixel = 0
             scroll.Size = UDim2.fromScale(1, 1)
-            scroll.ScrollBarThickness = 3
+            scroll.ScrollBarThickness = 0
+            scroll.ScrollBarImageTransparency = 1
             scroll.CanvasSize = UDim2.fromOffset(0, #options * itemH + 12)
             scroll.ZIndex = 212
             scroll.Parent = pop
@@ -4606,6 +4837,9 @@ __modules["Window"] = function()
         local sidebarW = opts.SidebarWidth or 178
         local headerH = Services.IsMobile() and 42 or 46
 
+        if opts.IconBaseUrl then
+            Icons.SetBaseUrl(opts.IconBaseUrl)
+        end
         if opts.Preset then
             Theme.ApplyPreset(opts.Preset)
         end
@@ -4729,7 +4963,7 @@ __modules["Window"] = function()
         menuBtn.ZIndex = 16
         menuBtn.Parent = menuCircle
 
-        local brandBadge = Icons.CreateBadge(leftCluster, "spark", Theme.State.Accent, 24)
+        local brandBadge = Icons.CreateBadge(leftCluster, opts.BrandIcon or "reconnect", Theme.State.Accent, 24)
         brandBadge.LayoutOrder = 2
         brandBadge.ZIndex = 14
 
@@ -4872,15 +5106,15 @@ __modules["Window"] = function()
         sideStroke.Thickness = 1
         sideStroke.Parent = sidebar
 
-        -- Scrollable sidebar body so Nav tabs + Glass Material Footer NEVER clip on short phones
+        -- Scrollable sidebar body (zero visible scrollbar UI; touch swipe & mouse wheel work cleanly!)
         local sideBody = Instance.new("ScrollingFrame")
         sideBody.Name = "SidebarBody"
         sideBody.BackgroundTransparency = 1
         sideBody.BorderSizePixel = 0
         sideBody.Position = UDim2.fromOffset(8, 8)
         sideBody.Size = UDim2.new(1, -16, 1, -16)
-        sideBody.ScrollBarThickness = 2
-        sideBody.ScrollBarImageTransparency = 0.72
+        sideBody.ScrollBarThickness = 0
+        sideBody.ScrollBarImageTransparency = 1
         sideBody.AutomaticCanvasSize = Enum.AutomaticSize.Y
         sideBody.CanvasSize = UDim2.fromOffset(0, 0)
         sideBody.ZIndex = 29
@@ -4900,26 +5134,60 @@ __modules["Window"] = function()
         navContainer.ZIndex = 30
         navContainer.Parent = sideBody
 
-        -- Sliding Liquid Glass selection pill behind active nav tab
+        -- Sleek Liquid Glass active tab highlight (concentric 11px radius, inset so rim never clips,
+        -- soft accent-tinted glass gradient + crisp 3px glowing accent bar on left edge!)
         local navPill = Instance.new("Frame")
         navPill.Name = "ActiveNavPill"
-        navPill.Position = UDim2.fromOffset(0, 0)
-        navPill.Size = UDim2.new(1, 0, 0, navRowHeight)
+        navPill.Position = UDim2.fromOffset(2, 0)
+        navPill.Size = UDim2.new(1, -4, 0, navRowHeight)
         navPill.BorderSizePixel = 0
         navPill.Visible = false
         navPill.ZIndex = 30
         navPill.Parent = navContainer
 
         local navPillCorner = Instance.new("UICorner")
-        navPillCorner.CornerRadius = UDim.new(1, 0)
+        navPillCorner.CornerRadius = UDim.new(0, 11)
         navPillCorner.Parent = navPill
+
+        local navPillGrad = Instance.new("UIGradient")
+        navPillGrad.Rotation = 0
+        navPillGrad.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.0),
+            NumberSequenceKeypoint.new(0.65, 0.25),
+            NumberSequenceKeypoint.new(1, 0.55),
+        })
+        navPillGrad.Parent = navPill
 
         local navPillStroke = Instance.new("UIStroke")
         navPillStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         navPillStroke.Color = Color3.fromRGB(255, 255, 255)
         navPillStroke.Thickness = 1
-        navPillStroke.Transparency = 0.58
         navPillStroke.Parent = navPill
+
+        local navPillRimGrad = Instance.new("UIGradient")
+        navPillRimGrad.Rotation = 135
+        navPillRimGrad.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.52),
+            NumberSequenceKeypoint.new(0.4, 0.92),
+            NumberSequenceKeypoint.new(0.7, 0.94),
+            NumberSequenceKeypoint.new(1, 0.72),
+        })
+        navPillRimGrad.Parent = navPillStroke
+
+        -- Crisp 3px accent indicator bar on the left edge of the active tab
+        local navAccentBar = Instance.new("Frame")
+        navAccentBar.Name = "AccentIndicator"
+        navAccentBar.AnchorPoint = Vector2.new(0, 0.5)
+        navAccentBar.Position = UDim2.new(0, 3, 0.5, 0)
+        navAccentBar.Size = UDim2.fromOffset(3, math.floor(navRowHeight * 0.48))
+        navAccentBar.BackgroundColor3 = Theme.State.Accent
+        navAccentBar.BorderSizePixel = 0
+        navAccentBar.ZIndex = 31
+        navAccentBar.Parent = navPill
+
+        local navAccentCorner = Instance.new("UICorner")
+        navAccentCorner.CornerRadius = UDim.new(1, 0)
+        navAccentCorner.Parent = navAccentBar
 
         local navItemsHolder = Instance.new("Frame")
         navItemsHolder.Name = "NavItems"
@@ -5057,9 +5325,9 @@ __modules["Window"] = function()
         miniScale.Scale = 0.85
         miniScale.Parent = miniPill
 
-        local miniIcon = Icons.Create(miniPill, "spark", 14, Theme.State.Accent)
+        local miniIcon = Icons.Create(miniPill, opts.BrandIcon or "reconnect", 16, Theme.State.Accent)
         miniIcon.AnchorPoint = Vector2.new(0, 0.5)
-        miniIcon.Position = UDim2.new(0, 15, 0.5, 0)
+        miniIcon.Position = UDim2.new(0, 14, 0.5, 0)
         miniIcon.ZIndex = 164
 
         local miniLabel = Instance.new("TextLabel")
@@ -5274,7 +5542,7 @@ __modules["Window"] = function()
 
         local navPillSpring = Spring.new(0, 380, 28, function(y)
             if navPill and navPill.Parent then
-                navPill.Position = UDim2.fromOffset(0, y)
+                navPill.Position = UDim2.fromOffset(2, y)
             end
         end)
 
@@ -5405,12 +5673,15 @@ __modules["Window"] = function()
             sidebar.BackgroundColor3 = pal.Mode == "Light" and Color3.fromRGB(238, 242, 250) or Color3.fromRGB(10, 12, 18)
             sidebar.BackgroundTransparency = isDrawerMode and (pal.Mode == "Light" and 0.08 or 0.12) or (pal.Mode == "Light" and 0.65 or 0.68)
 
+            navAccentBar.BackgroundColor3 = state.Accent
             if pal.Mode == "Light" then
                 navPill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-                navPill.BackgroundTransparency = 0.25
+                navPill.BackgroundTransparency = 0.22
+                navPillStroke.Color = Color3.fromRGB(255, 255, 255)
             else
-                navPill.BackgroundColor3 = pal.PillActiveBg
-                navPill.BackgroundTransparency = 0.72
+                navPill.BackgroundColor3 = state.Accent:Lerp(Color3.fromRGB(255, 255, 255), 0.30)
+                navPill.BackgroundTransparency = 0.82
+                navPillStroke.Color = state.Accent:Lerp(Color3.fromRGB(255, 255, 255), 0.62)
             end
 
             footerTintSlider:Set(math.floor(state.GlassTint * 100 + 0.5), true)
@@ -5476,15 +5747,19 @@ __modules["Window"] = function()
             navBtn.ZIndex = 32
             navBtn.Parent = navItemsHolder
 
-            local iconObj = Icons.Create(navBtn, tabOpts.Icon or "cube", 14, Theme.GetPalette().TextPrimary)
+            local navHoverCorner = Instance.new("UICorner")
+            navHoverCorner.CornerRadius = UDim.new(0, 11)
+            navHoverCorner.Parent = navBtn
+
+            local iconObj = Icons.Create(navBtn, tabOpts.Icon or "cube", 15, Theme.GetPalette().TextPrimary)
             iconObj.AnchorPoint = Vector2.new(0, 0.5)
-            iconObj.Position = UDim2.new(0, 12, 0.5, 0)
+            iconObj.Position = UDim2.new(0, 14, 0.5, 0)
             iconObj.ZIndex = 33
 
             local lbl = Instance.new("TextLabel")
             lbl.BackgroundTransparency = 1
-            lbl.Position = UDim2.fromOffset(34, 0)
-            lbl.Size = UDim2.new(1, -40, 1, 0)
+            lbl.Position = UDim2.fromOffset(37, 0)
+            lbl.Size = UDim2.new(1, -44, 1, 0)
             lbl.Font = Enum.Font.GothamMedium
             lbl.Text = tTitle
             lbl.TextColor3 = Theme.GetPalette().TextSecondary
@@ -5494,13 +5769,23 @@ __modules["Window"] = function()
             lbl.ZIndex = 33
             lbl.Parent = navBtn
 
+            navBtn.MouseEnter:Connect(function()
+                if activeTab and activeTab.NavButton == navBtn then return end
+                local pal = Theme.GetPalette()
+                navBtn.BackgroundColor3 = pal.Mode == "Light" and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 255, 255)
+                navBtn.BackgroundTransparency = pal.Mode == "Light" and 0.65 or 0.93
+            end)
+            navBtn.MouseLeave:Connect(function()
+                navBtn.BackgroundTransparency = 1
+            end)
+
             local page = Instance.new("ScrollingFrame")
             page.Name = "Page_" .. tTitle
             page.BackgroundTransparency = 1
             page.BorderSizePixel = 0
             page.Size = UDim2.fromScale(1, 1)
-            page.ScrollBarThickness = 3
-            page.ScrollBarImageTransparency = 0.65
+            page.ScrollBarThickness = 0
+            page.ScrollBarImageTransparency = 1
             page.AutomaticCanvasSize = Enum.AutomaticSize.Y
             page.CanvasSize = UDim2.fromOffset(0, 0)
             page.Visible = false
@@ -6226,7 +6511,7 @@ __modules["Hub"] = function()
         charSwitches:AddToggle({
             Title = "Noclip",
             Description = "Disable character part collisions while moving.",
-            Icon = "eye",
+            Icon = "ghost",
             IconColor = Theme.Accents.Blue,
             Default = false,
             Callback = function(on)
@@ -6658,7 +6943,7 @@ __modules["Hub"] = function()
             Subtitle = "Persist your Liquid Glass configuration or cleanly unload from CoreGui.",
         })
         cfgCard:AddButtonRow({
-            { Text = "Save Config", Icon = "check", Style = "Prominent", Callback = saveConfig },
+            { Text = "Save Config", Icon = "save", Style = "Prominent", Callback = saveConfig },
             {
                 Text = "Reset Glass",
                 Icon = "refresh",
@@ -6675,7 +6960,7 @@ __modules["Hub"] = function()
             },
             {
                 Text = "Test Toast",
-                Icon = "spark",
+                Icon = "bell",
                 Style = "Clear",
                 Callback = function()
                     Window:Notify({ Title = "Liquid Glass", Message = "Spring-animated CoreGui notification toast.", Type = "Success" })
@@ -6683,7 +6968,7 @@ __modules["Hub"] = function()
             },
             {
                 Text = "Unload Hub",
-                Icon = "close",
+                Icon = "power",
                 Style = "Tinted",
                 Color = Theme.Accents.Red,
                 Callback = function()
