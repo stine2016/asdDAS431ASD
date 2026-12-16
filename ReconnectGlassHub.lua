@@ -447,65 +447,65 @@ __modules["Theme"] = function()
     Theme.Presets = {
         Regular = {
             Name = "Regular",
-            GlassTint = 0.42,       -- 0 = crystal clear glass, 1 = deep smoked frosted glass
-            RimIntensity = 0.62,    -- Delicate specular bevel glint (NOT loud wireframe)
-            RimThickness = 1.0,     -- Crisp 1px Apple Liquid Glass rim
-            SheenIntensity = 0.58,  -- Soft diagonal liquid gloss sheen
-            Dispersion = 0.45,      -- Subtle cyan/violet chromatic edge tint
-            NoiseOpacity = 0.06,    -- Frosted micro-grain texture
-            AcrylicBlur = true,     -- Per-panel DepthOfField + Glass mesh blur
-            GlobalBlur = false,     -- Optional full-screen BlurEffect fallback (for Graphics 1-7)
-            BlurAmount = 12,
+            GlassTint = 0.34,       -- Luminous liquid glass (neither opaque nor invisible)
+            RimIntensity = 0.78,    -- Lit top-left -> quiet sides -> soft bottom-right bounce
+            RimThickness = 1.15,    -- Crisp hairline specular bevel
+            SheenIntensity = 0.68,  -- Diagonal glossy sheen + top inner gleam
+            Dispersion = 0.52,      -- Subtle cyan/violet chromatic prism edge
+            NoiseOpacity = 0.04,    -- Anti-banding micro-grain (<= 0.06 per glassmorphism skill)
+            AcrylicBlur = true,     -- Per-panel DepthOfField + Glass mesh (Graphics 8+)
+            BlurEnabled = true,     -- Soft bokeh Lighting.BlurEffect so Mobile (Graphics 1-7) frosts too!
+            BlurAmount = 10,
             CornerRadius = 24,
-            CardRadius = 18,
-            ShadowAlpha = 0.55,
-            Parallax = 0.55,
+            CardRadius = 20,
+            ShadowAlpha = 0.52,
+            Parallax = 0.65,
         },
         Clear = {
             Name = "Clear",
-            GlassTint = 0.14,
-            RimIntensity = 0.80,
-            RimThickness = 1.1,
-            SheenIntensity = 0.72,
-            Dispersion = 0.68,
-            NoiseOpacity = 0.04,
+            GlassTint = 0.12,
+            RimIntensity = 0.92,
+            RimThickness = 1.25,
+            SheenIntensity = 0.84,
+            Dispersion = 0.74,
+            NoiseOpacity = 0.03,
             AcrylicBlur = true,
-            GlobalBlur = false,
-            BlurAmount = 8,
+            BlurEnabled = true,
+            BlurAmount = 7,
             CornerRadius = 26,
-            CardRadius = 20,
-            ShadowAlpha = 0.40,
-            Parallax = 0.80,
+            CardRadius = 22,
+            ShadowAlpha = 0.38,
+            Parallax = 0.85,
         },
         Thick = {
             Name = "Thick",
-            GlassTint = 0.78,
-            RimIntensity = 0.48,
-            RimThickness = 1.0,
-            SheenIntensity = 0.36,
-            Dispersion = 0.25,
-            NoiseOpacity = 0.09,
+            GlassTint = 0.74,
+            RimIntensity = 0.58,
+            RimThickness = 1.05,
+            SheenIntensity = 0.44,
+            Dispersion = 0.30,
+            NoiseOpacity = 0.05,
             AcrylicBlur = true,
-            GlobalBlur = false,
-            BlurAmount = 18,
+            BlurEnabled = true,
+            BlurAmount = 16,
             CornerRadius = 22,
-            CardRadius = 16,
-            ShadowAlpha = 0.68,
-            Parallax = 0.35,
+            CardRadius = 18,
+            ShadowAlpha = 0.65,
+            Parallax = 0.40,
         },
         Lens = {
             Name = "Lens",
             GlassTint = 0.05,
-            RimIntensity = 0.95,
-            RimThickness = 1.25,
-            SheenIntensity = 0.88,
-            Dispersion = 0.92,
+            RimIntensity = 1.00,
+            RimThickness = 1.35,
+            SheenIntensity = 0.94,
+            Dispersion = 0.94,
             NoiseOpacity = 0.02,
             AcrylicBlur = true,
-            GlobalBlur = false,
+            BlurEnabled = true,
             BlurAmount = 6,
             CornerRadius = 28,
-            CardRadius = 22,
+            CardRadius = 24,
             ShadowAlpha = 0.34,
             Parallax = 1.00,
         },
@@ -549,13 +549,13 @@ __modules["Theme"] = function()
         SheenColor        = Color3.fromRGB(255, 255, 255),
         ShadowColor       = Color3.fromRGB(0, 0, 0),
         -- True glassy translucency range (clear <-> tinted)
-        SidebarTransClear = 0.68,
-        SidebarTransTint  = 0.22,
-        CardTransClear    = 0.64,
-        CardTransTint     = 0.18,
-        ControlTransClear = 0.72,
-        ControlTransTint  = 0.44,
-        PopoverTrans      = 0.18,
+        SidebarTransClear = 0.70,
+        SidebarTransTint  = 0.26,
+        CardTransClear    = 0.68,
+        CardTransTint     = 0.24,
+        ControlTransClear = 0.76,
+        ControlTransTint  = 0.52,
+        PopoverTrans      = 0.26,
     }
 
     local LightPalette = {
@@ -595,19 +595,19 @@ __modules["Theme"] = function()
         ResolvedMode = "Dark",
         Preset = "Regular",
         Accent = Theme.Accents.Blue,
-        GlassTint = 0.42,
-        RimIntensity = 0.62,
-        RimThickness = 1.0,
-        SheenIntensity = 0.58,
-        Dispersion = 0.45,
-        NoiseOpacity = 0.06,
+        GlassTint = 0.34,
+        RimIntensity = 0.78,
+        RimThickness = 1.15,
+        SheenIntensity = 0.68,
+        Dispersion = 0.52,
+        NoiseOpacity = 0.04,
         AcrylicBlur = true,
-        BlurEnabled = false,      -- Full-screen Lighting.BlurEffect fallback (for low Graphics 1-7)
-        BlurAmount = 12,
+        BlurEnabled = true,       -- Soft creamy Lighting.BlurEffect so mobile (Graphics 1-7) always looks frosted!
+        BlurAmount = 10,
         CornerRadius = 24,
-        CardRadius = 18,
-        ShadowAlpha = 0.55,
-        Parallax = 0.55,
+        CardRadius = 20,
+        ShadowAlpha = 0.52,
+        Parallax = 0.65,
         ReducedTransparency = false,
         ReducedMotion = false,
         IncreaseContrast = false,
@@ -658,31 +658,30 @@ __modules["Theme"] = function()
         return lerp(0.62, 0.20, tint)
     end
 
-    -- Delicate Apple Liquid Glass specular bevel:
-    -- bright glint ONLY at top-left & bottom-right corners, nearly invisible along flat sides!
+    -- Exact glassmorphism skill Section 2 specular edge curve:
+    -- Lit top-left corner (0.20) -> fades completely along flat sides (0.94 at 40%-60%) -> soft bottom-right bounce (0.58)!
     function Theme.GetRimSequence()
         local pal = Theme.GetPalette()
         local intensity = math.clamp(Theme.State.RimIntensity, 0, 1)
         if Theme.State.IncreaseContrast then
-            intensity = math.clamp(intensity + 0.28, 0, 1)
+            intensity = math.clamp(intensity + 0.25, 0, 1)
         end
 
-        local peak = lerp(0.92, pal.Mode == "Light" and 0.14 or 0.34, intensity)
-        local fade = lerp(0.97, pal.Mode == "Light" and 0.74 or 0.88, intensity)
-        local side = lerp(0.99, pal.Mode == "Light" and 0.86 or 0.95, intensity)
+        local litCorner = lerp(0.88, pal.Mode == "Light" and 0.06 or 0.20, intensity)
+        local quietSide = lerp(0.98, pal.Mode == "Light" and 0.86 or 0.95, intensity)
+        local bounceCorner = lerp(0.94, pal.Mode == "Light" and 0.44 or 0.58, intensity)
 
         local transSeq = NumberSequence.new({
-            NumberSequenceKeypoint.new(0.00, peak),
-            NumberSequenceKeypoint.new(0.18, fade),
-            NumberSequenceKeypoint.new(0.50, side),
-            NumberSequenceKeypoint.new(0.82, fade),
-            NumberSequenceKeypoint.new(1.00, math.clamp(peak + 0.16, 0, 1)),
+            NumberSequenceKeypoint.new(0.00, litCorner),
+            NumberSequenceKeypoint.new(0.36, quietSide),
+            NumberSequenceKeypoint.new(0.64, quietSide),
+            NumberSequenceKeypoint.new(1.00, bounceCorner),
         })
 
         local disp = math.clamp(Theme.State.Dispersion, 0, 1)
-        local cStart = pal.RimLight:Lerp(pal.RimChromaticA, disp * 0.45)
+        local cStart = pal.RimLight:Lerp(pal.RimChromaticA, disp * 0.48)
         local cMid = pal.RimLight
-        local cEnd = pal.RimLight:Lerp(pal.RimChromaticB, disp * 0.40)
+        local cEnd = pal.RimLight:Lerp(pal.RimChromaticB, disp * 0.42)
 
         local colorSeq = ColorSequence.new({
             ColorSequenceKeypoint.new(0.00, cStart),
@@ -696,14 +695,14 @@ __modules["Theme"] = function()
     function Theme.GetSheenSequence()
         local sheen = math.clamp(Theme.State.SheenIntensity, 0, 1)
         local pal = Theme.GetPalette()
-        local topAlpha = lerp(0.99, pal.Mode == "Light" and 0.46 or 0.84, sheen)
-        local midAlpha = lerp(1.00, pal.Mode == "Light" and 0.88 or 0.97, sheen)
-        local botAlpha = lerp(1.00, pal.Mode == "Light" and 0.78 or 0.93, sheen)
+        local topAlpha = lerp(0.99, pal.Mode == "Light" and 0.42 or 0.78, sheen)
+        local midAlpha = lerp(1.00, pal.Mode == "Light" and 0.86 or 0.96, sheen)
+        local botAlpha = lerp(1.00, pal.Mode == "Light" and 0.78 or 0.92, sheen)
 
         return NumberSequence.new({
             NumberSequenceKeypoint.new(0.00, topAlpha),
-            NumberSequenceKeypoint.new(0.28, midAlpha),
-            NumberSequenceKeypoint.new(0.76, 0.99),
+            NumberSequenceKeypoint.new(0.26, midAlpha),
+            NumberSequenceKeypoint.new(0.74, 0.99),
             NumberSequenceKeypoint.new(1.00, botAlpha),
         })
     end
@@ -890,11 +889,16 @@ __modules["Icons"] = function()
             dc.Parent = d
 
         elseif n == "settings" then
-            makeRing(container, 0.56, 0.56, 0.5, 0.5, 2.0, col)
-            makeBar(container, 0.16, 0.88, 0.5, 0.5, 0, col)
-            makeBar(container, 0.88, 0.16, 0.5, 0.5, 0, col)
-            makeBar(container, 0.15, 0.82, 0.5, 0.5, 45, col)
-            makeBar(container, 0.15, 0.82, 0.5, 0.5, -45, col)
+            -- Crisp hollow gear ring with small outer teeth (never a solid dot!)
+            makeRing(container, 0.56, 0.56, 0.5, 0.5, 1.7, col)
+            makeBar(container, 0.14, 0.20, 0.50, 0.14, 0, col)
+            makeBar(container, 0.14, 0.20, 0.50, 0.86, 0, col)
+            makeBar(container, 0.20, 0.14, 0.14, 0.50, 0, col)
+            makeBar(container, 0.20, 0.14, 0.86, 0.50, 0, col)
+            makeBar(container, 0.13, 0.18, 0.24, 0.24, -45, col)
+            makeBar(container, 0.13, 0.18, 0.76, 0.76, -45, col)
+            makeBar(container, 0.13, 0.18, 0.76, 0.24, 45, col)
+            makeBar(container, 0.13, 0.18, 0.24, 0.76, 45, col)
 
         elseif n == "search" then
             makeRing(container, 0.56, 0.56, 0.42, 0.42, 1.6, col)
@@ -1493,18 +1497,24 @@ __modules["Glass"] = function()
             record.noise.ImageTransparency = nAlpha
         end
 
-        -- Top inner caustic light line
+        -- Top inner caustic light line (inset 0 1px 0 rgba(255,255,255,0.35))
         if record.topEdge then
             local sheen = math.clamp(Theme.State.SheenIntensity, 0, 1)
             record.topEdge.BackgroundColor3 = pal.RimLight
-            record.topEdge.BackgroundTransparency = 1 - (sheen * (pal.Mode == "Light" and 0.70 or 0.36))
+            record.topEdge.BackgroundTransparency = 1 - (sheen * (pal.Mode == "Light" and 0.78 or 0.48))
+        end
+
+        -- Bottom inner depth shade (inset 0 -1px 0 rgba(0,0,0,0.22))
+        if record.bottomEdge then
+            record.bottomEdge.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+            record.bottomEdge.BackgroundTransparency = pal.Mode == "Light" and 0.86 or 0.68
         end
 
         -- Feathered 9-slice soft shadow (NO ugly rectangle!)
         if record.shadow then
             local tintShadow = pal.ShadowColor:Lerp(Theme.State.Accent, 0.06 * Theme.State.Dispersion)
             record.shadow.ImageColor3 = tintShadow
-            record.shadow.ImageTransparency = 1 - math.clamp(Theme.State.ShadowAlpha * 0.72, 0.14, 0.62)
+            record.shadow.ImageTransparency = 1 - math.clamp(Theme.State.ShadowAlpha * 0.68, 0.14, 0.56)
         end
 
         return true
@@ -1543,9 +1553,65 @@ __modules["Glass"] = function()
         end
     end
 
+    -- Bind a glass card's height strictly to its Content child's AbsoluteSize.Y
+    -- Prevents _SoftShadow / decorative layers from ever inflating AutomaticSize!
+    function Glass.BindAutoHeight(cardFrame, contentFrame, minHeight)
+        minHeight = minHeight or 32
+        local function sync()
+            if not cardFrame or not cardFrame.Parent or not contentFrame or not contentFrame.Parent then return end
+            local h = math.max(minHeight, math.ceil(contentFrame.AbsoluteSize.Y))
+            if cardFrame.Size.Y.Offset ~= h then
+                cardFrame.Size = UDim2.new(cardFrame.Size.X.Scale, cardFrame.Size.X.Offset, 0, h)
+            end
+        end
+        contentFrame:GetPropertyChangedSignal("AbsoluteSize"):Connect(sync)
+        task.defer(sync)
+    end
+
+    -- Trigger a smooth glassmorphism specular light sweep across a surface
+    function Glass.PlaySweep(record)
+        if not record or not record.fxLayer or not record.fxLayer.Parent or Theme.State.ReducedMotion then
+            return
+        end
+        if record._sweeping then return end
+        record._sweeping = true
+
+        local band = Instance.new("Frame")
+        band.Name = "_SpecSweep"
+        band.Size = UDim2.new(0.45, 0, 1.8, 0)
+        band.Position = UDim2.new(-0.55, 0, -0.4, 0)
+        band.Rotation = 18
+        band.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        band.BackgroundTransparency = 0
+        band.BorderSizePixel = 0
+        band.Active = false
+        band.ZIndex = record.fxLayer.ZIndex + 1
+        band.Parent = record.fxLayer
+
+        local grad = Instance.new("UIGradient")
+        grad.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.0, 1.0),
+            NumberSequenceKeypoint.new(0.5, Theme.GetPalette().Mode == "Light" and 0.62 or 0.84),
+            NumberSequenceKeypoint.new(1.0, 1.0),
+        })
+        grad.Parent = band
+
+        local tw = Services.TweenService:Create(
+            band,
+            TweenInfo.new(0.65, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
+            { Position = UDim2.new(1.25, 0, -0.4, 0) }
+        )
+        tw.Completed:Connect(function()
+            if band and band.Parent then band:Destroy() end
+            record._sweeping = false
+        end)
+        tw:Play()
+    end
+
     function Glass.CreateSurface(opts)
         opts = opts or {}
         local role = opts.Role or "Card"
+        local isMajorGlass = (role == "Sidebar" or role == "Card" or role == "Popover" or role == "Lens")
 
         local frame = Instance.new("Frame")
         frame.Name = opts.Name or "GlassSurface"
@@ -1569,20 +1635,20 @@ __modules["Glass"] = function()
         end
         corner.Parent = frame
 
-        -- Subtle vertical glass depth gradient
+        -- Subtle vertical glass depth gradient on major panels (avoids nested clutter on recessed controls)
         local bodyGrad = nil
         if not opts.CustomColor and (role == "Sidebar" or role == "Card" or role == "Popover") then
             bodyGrad = Instance.new("UIGradient")
-            bodyGrad.Rotation = 90
+            bodyGrad.Rotation = 115
             bodyGrad.Parent = frame
         end
 
-        -- Delicate 1px Specular Bevel Rim Light
+        -- Specular Edge Highlight (glassmorphism skill Section 2: lit top-left -> quiet sides -> soft bottom-right)
         local stroke = Instance.new("UIStroke")
         stroke.Name = "GlassRim"
         stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         stroke.Color = Color3.fromRGB(255, 255, 255)
-        stroke.Thickness = opts.StrokeThickness or Theme.State.RimThickness
+        stroke.Thickness = opts.StrokeThickness or (isMajorGlass and Theme.State.RimThickness or 1.0)
         stroke.Parent = frame
 
         local rimGrad = Instance.new("UIGradient")
@@ -1590,12 +1656,28 @@ __modules["Glass"] = function()
         rimGrad.Rotation = 135
         rimGrad.Parent = stroke
 
-        -- Inner Specular Sheen + Frosted Micro-Grain Noise
+        -- Clipped interior optical effects layer (keeps specular sweep, sheen, grain, top/bottom inset edges razor-clean!)
+        local fxLayer = nil
         local sheenGrad = nil
         local topEdge = nil
+        local bottomEdge = nil
         local noise = nil
 
-        if opts.Sheen ~= false then
+        if opts.Sheen ~= false and (isMajorGlass or role == "Pill") then
+            fxLayer = Instance.new("Frame")
+            fxLayer.Name = "_GlassFX"
+            fxLayer.Size = UDim2.fromScale(1, 1)
+            fxLayer.BackgroundTransparency = 1
+            fxLayer.BorderSizePixel = 0
+            fxLayer.ClipsDescendants = true
+            fxLayer.Active = false
+            fxLayer.ZIndex = frame.ZIndex
+            fxLayer.Parent = frame
+
+            local fxCorner = Instance.new("UICorner")
+            fxCorner.CornerRadius = corner.CornerRadius
+            fxCorner.Parent = fxLayer
+
             local sheenLayer = Instance.new("Frame")
             sheenLayer.Name = "_GlassSheen"
             sheenLayer.Size = UDim2.fromScale(1, 1)
@@ -1604,7 +1686,7 @@ __modules["Glass"] = function()
             sheenLayer.BorderSizePixel = 0
             sheenLayer.Active = false
             sheenLayer.ZIndex = frame.ZIndex
-            sheenLayer.Parent = frame
+            sheenLayer.Parent = fxLayer
 
             local sheenCorner = Instance.new("UICorner")
             sheenCorner.CornerRadius = corner.CornerRadius
@@ -1615,7 +1697,7 @@ __modules["Glass"] = function()
             sheenGrad.Rotation = 128
             sheenGrad.Parent = sheenLayer
 
-            -- Frosted grain texture on major panels
+            -- Anti-banding frosted micro-grain on major panels (opacity <= 0.05)
             if role == "Sidebar" or role == "Card" or role == "Popover" then
                 noise = Instance.new("ImageLabel")
                 noise.Name = "_FrostedNoise"
@@ -1624,50 +1706,73 @@ __modules["Glass"] = function()
                 noise.Image = NOISE_ASSET
                 noise.ScaleType = Enum.ScaleType.Tile
                 noise.TileSize = UDim2.fromOffset(128, 128)
-                noise.ImageTransparency = 0.94
+                noise.ImageTransparency = 0.96
                 noise.Active = false
                 noise.ZIndex = frame.ZIndex
-                noise.Parent = frame
+                noise.Parent = fxLayer
 
                 local nCorner = Instance.new("UICorner")
                 nCorner.CornerRadius = corner.CornerRadius
                 nCorner.Parent = noise
 
                 corner:GetPropertyChangedSignal("CornerRadius"):Connect(function()
+                    fxCorner.CornerRadius = corner.CornerRadius
                     sheenCorner.CornerRadius = corner.CornerRadius
                     nCorner.CornerRadius = corner.CornerRadius
                 end)
             else
                 corner:GetPropertyChangedSignal("CornerRadius"):Connect(function()
+                    fxCorner.CornerRadius = corner.CornerRadius
                     sheenCorner.CornerRadius = corner.CornerRadius
                 end)
             end
 
-            if role == "Sidebar" or role == "Card" or role == "Lens" or role == "Popover" then
+            if isMajorGlass then
+                -- Inset top highlight (inset 0 1px 0 rgba(255,255,255,0.35))
                 topEdge = Instance.new("Frame")
                 topEdge.Name = "_TopCaustic"
                 topEdge.AnchorPoint = Vector2.new(0.5, 0)
                 topEdge.Position = UDim2.new(0.5, 0, 0, 1)
-                topEdge.Size = UDim2.new(0.72, 0, 0, 1)
+                topEdge.Size = UDim2.new(0.84, 0, 0, 1)
                 topEdge.BorderSizePixel = 0
                 topEdge.Active = false
                 topEdge.ZIndex = frame.ZIndex + 1
-                topEdge.Parent = frame
+                topEdge.Parent = fxLayer
 
                 local edgeGrad = Instance.new("UIGradient")
                 edgeGrad.Transparency = NumberSequence.new({
                     NumberSequenceKeypoint.new(0, 1),
-                    NumberSequenceKeypoint.new(0.25, 0.28),
+                    NumberSequenceKeypoint.new(0.18, 0.20),
                     NumberSequenceKeypoint.new(0.5, 0),
-                    NumberSequenceKeypoint.new(0.75, 0.28),
+                    NumberSequenceKeypoint.new(0.82, 0.20),
                     NumberSequenceKeypoint.new(1, 1),
                 })
                 edgeGrad.Parent = topEdge
+
+                -- Inset bottom shade (inset 0 -1px 0 rgba(0,0,0,0.22))
+                bottomEdge = Instance.new("Frame")
+                bottomEdge.Name = "_BottomShade"
+                bottomEdge.AnchorPoint = Vector2.new(0.5, 1)
+                bottomEdge.Position = UDim2.new(0.5, 0, 1, -1)
+                bottomEdge.Size = UDim2.new(0.84, 0, 0, 1)
+                bottomEdge.BorderSizePixel = 0
+                bottomEdge.Active = false
+                bottomEdge.ZIndex = frame.ZIndex + 1
+                bottomEdge.Parent = fxLayer
+
+                local botGrad = Instance.new("UIGradient")
+                botGrad.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 1),
+                    NumberSequenceKeypoint.new(0.2, 0.25),
+                    NumberSequenceKeypoint.new(0.5, 0),
+                    NumberSequenceKeypoint.new(0.8, 0.25),
+                    NumberSequenceKeypoint.new(1, 1),
+                })
+                botGrad.Parent = bottomEdge
             end
         end
 
-        -- Real Feathered 9-Slice Soft Drop Shadow (placed INSIDE frame when ClipsDescendants == false,
-        -- or as synced sibling when ClipsDescendants == true, using smooth feathered ImageLabel!)
+        -- Real Feathered 9-Slice Soft Drop Shadow
         local shadow = nil
         if opts.Shadow then
             shadow = Instance.new("ImageLabel")
@@ -1677,24 +1782,24 @@ __modules["Glass"] = function()
             shadow.ScaleType = Enum.ScaleType.Slice
             shadow.SliceCenter = Rect.new(99, 99, 99, 99)
             shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
-            shadow.ImageTransparency = 0.60
+            shadow.ImageTransparency = 0.62
             shadow.Active = false
 
             if not frame.ClipsDescendants then
                 shadow.AnchorPoint = Vector2.new(0.5, 0.5)
-                shadow.Position = UDim2.new(0.5, 0, 0.5, 4)
-                shadow.Size = UDim2.new(1, 74, 1, 74)
+                shadow.Position = UDim2.new(0.5, 0, 0.5, 5)
+                shadow.Size = UDim2.new(1, 68, 1, 68)
                 shadow.ZIndex = math.max(0, frame.ZIndex - 1)
                 shadow.Parent = frame
             elseif opts.Parent then
                 shadow.AnchorPoint = frame.AnchorPoint
                 shadow.Position = UDim2.new(
                     frame.Position.X.Scale, frame.Position.X.Offset,
-                    frame.Position.Y.Scale, frame.Position.Y.Offset + 4
+                    frame.Position.Y.Scale, frame.Position.Y.Offset + 5
                 )
                 shadow.Size = UDim2.new(
-                    frame.Size.X.Scale, frame.Size.X.Offset + 74,
-                    frame.Size.Y.Scale, frame.Size.Y.Offset + 74
+                    frame.Size.X.Scale, frame.Size.X.Offset + 68,
+                    frame.Size.Y.Scale, frame.Size.Y.Offset + 68
                 )
                 shadow.ZIndex = math.max(0, frame.ZIndex - 1)
                 shadow.Parent = opts.Parent
@@ -1705,11 +1810,11 @@ __modules["Glass"] = function()
                     shadow.AnchorPoint = frame.AnchorPoint
                     shadow.Position = UDim2.new(
                         frame.Position.X.Scale, frame.Position.X.Offset,
-                        frame.Position.Y.Scale, frame.Position.Y.Offset + 4
+                        frame.Position.Y.Scale, frame.Position.Y.Offset + 5
                     )
                     shadow.Size = UDim2.new(
-                        frame.Size.X.Scale, frame.Size.X.Offset + 74,
-                        frame.Size.Y.Scale, frame.Size.Y.Offset + 74
+                        frame.Size.X.Scale, frame.Size.X.Offset + 68,
+                        frame.Size.Y.Scale, frame.Size.Y.Offset + 68
                     )
                 end
                 frame:GetPropertyChangedSignal("Position"):Connect(syncShadow)
@@ -1730,9 +1835,11 @@ __modules["Glass"] = function()
             bodyGrad = bodyGrad,
             stroke = stroke,
             rimGrad = rimGrad,
+            fxLayer = fxLayer,
             sheenGrad = sheenGrad,
             noise = noise,
             topEdge = topEdge,
+            bottomEdge = bottomEdge,
             shadow = shadow,
             acrylic = acrylicBinder,
             role = role,
@@ -1849,8 +1956,7 @@ __modules["Controls"] = function()
             Role = opts.Role or "Card",
             Acrylic = opts.Acrylic ~= false,
             Shadow = opts.Shadow ~= false,
-            Size = UDim2.new(1, 0, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
+            Size = UDim2.new(1, 0, 0, 64),
             LayoutOrder = opts.LayoutOrder,
             ClipsDescendants = false,
             ZIndex = opts.ZIndex or 4,
@@ -1863,6 +1969,8 @@ __modules["Controls"] = function()
         content.AutomaticSize = Enum.AutomaticSize.Y
         content.ZIndex = (opts.ZIndex or 4) + 1
         content.Parent = card
+
+        Glass.BindAutoHeight(card, content, 44)
 
         local pad = Instance.new("UIPadding")
         pad.PaddingTop = UDim.new(0, opts.PaddingTop or 14)
@@ -2068,8 +2176,9 @@ __modules["Controls"] = function()
         clickBtn.MouseEnter:Connect(function()
             hovering = true
             scaleSpring:SetTarget(1.035)
+            Glass.PlaySweep(record)
             if not isFilledAccent then
-                record.transparencyOverride = math.max(0.08, Theme.GetSurfaceTransparency(surfaceRole) - 0.10)
+                record.transparencyOverride = math.max(0.08, Theme.GetSurfaceTransparency(surfaceRole) - 0.12)
                 Glass._applySurfaceStyle(record)
             end
         end)
@@ -2093,6 +2202,7 @@ __modules["Controls"] = function()
 
         clickBtn.Activated:Connect(function()
             scaleSpring:Impulse(0.9)
+            Glass.PlaySweep(record)
             if opts.Callback then
                 task.spawn(opts.Callback)
             end
@@ -3779,8 +3889,7 @@ __modules["Feedback"] = function()
             Shadow = true,
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.fromOffset(modalW, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
+            Size = UDim2.fromOffset(modalW, 140),
             ZIndex = 265,
         })
 
@@ -3795,6 +3904,8 @@ __modules["Feedback"] = function()
         modalBody.AutomaticSize = Enum.AutomaticSize.Y
         modalBody.ZIndex = 267
         modalBody.Parent = modal
+
+        Glass.BindAutoHeight(modal, modalBody, 110)
 
         local pad = Instance.new("UIPadding")
         pad.PaddingTop = UDim.new(0, 20)
@@ -3995,8 +4106,7 @@ __modules["Feedback"] = function()
             Role = "Card",
             Acrylic = true,
             Shadow = true,
-            Size = UDim2.new(1, 0, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
+            Size = UDim2.new(1, 0, 0, 48),
             LayoutOrder = opts.LayoutOrder or 0,
             ZIndex = opts.ZIndex or 4,
         })
@@ -4008,6 +4118,8 @@ __modules["Feedback"] = function()
         inner.AutomaticSize = Enum.AutomaticSize.Y
         inner.ZIndex = card.ZIndex + 1
         inner.Parent = card
+
+        Glass.BindAutoHeight(card, inner, 46)
 
         local pad = Instance.new("UIPadding")
         pad.PaddingTop = UDim.new(0, 12)
@@ -4086,14 +4198,13 @@ __modules["Feedback"] = function()
         opts = opts or {}
         local favorited = opts.Favorited == true
 
-        local card = Glass.CreateSurface({
+        local card, cardRec = Glass.CreateSurface({
             Name = "ScriptCard_" .. tostring(opts.Name or "Script"),
             Parent = parent,
             Role = "Card",
             Acrylic = true,
             Shadow = true,
-            Size = UDim2.new(1, 0, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
+            Size = UDim2.new(1, 0, 0, 96),
             LayoutOrder = opts.LayoutOrder or 0,
             ZIndex = opts.ZIndex or 5,
         })
@@ -4105,6 +4216,12 @@ __modules["Feedback"] = function()
         inner.AutomaticSize = Enum.AutomaticSize.Y
         inner.ZIndex = card.ZIndex + 1
         inner.Parent = card
+
+        Glass.BindAutoHeight(card, inner, 88)
+
+        card.MouseEnter:Connect(function()
+            Glass.PlaySweep(cardRec)
+        end)
 
         local pad = Instance.new("UIPadding")
         pad.PaddingTop = UDim.new(0, 12)
@@ -4835,10 +4952,10 @@ __modules["Window"] = function()
         wbLayout.Parent = winBtns
 
         local function makeCircleBtn(iconName, onClick)
-            local circle = Glass.CreateSurface({
+            local circle, circleRec = Glass.CreateSurface({
                 Name = "WinBtn_" .. iconName,
                 Parent = winBtns,
-                Role = "Popover",
+                Role = "Card",
                 Pill = true,
                 Acrylic = true,
                 Shadow = true,
@@ -4862,6 +4979,9 @@ __modules["Window"] = function()
                 Icons.SetColor(ic, pal.TextPrimary)
             end)
 
+            btn.MouseEnter:Connect(function()
+                Glass.PlaySweep(circleRec)
+            end)
             btn.Activated:Connect(onClick)
             return circle
         end
@@ -5377,6 +5497,9 @@ __modules["Window"] = function()
             lbl.Size = UDim2.new(1, -44, 1, 0)
             lbl.Font = Enum.Font.GothamMedium
             lbl.Text = tTitle
+            lbl.TextColor3 = Theme.GetPalette().TextSecondary
+            lbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+            lbl.TextStrokeTransparency = 0.86
             lbl.TextSize = 13
             lbl.TextXAlignment = Enum.TextXAlignment.Left
             lbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -6453,21 +6576,21 @@ __modules["Hub"] = function()
             Title = "Optical Effects",
         })
         opticalCard:AddToggle({
-            Title = "Per-Panel Acrylic Glass Blur",
-            Description = "Blurs & refracts ONLY behind glass panels via DepthOfField + Glass mesh (Graphics >= 8).",
-            Icon = "spark",
-            IconColor = Theme.Accents.Purple,
-            Default = Theme.State.AcrylicBlur,
-            Callback = function(on) Theme.Set("AcrylicBlur", on) end,
-        })
-        opticalCard:AddDivider()
-        opticalCard:AddToggle({
-            Title = "Full-Screen Blur Fallback",
-            Description = "Uses Lighting.BlurEffect for frosted depth on low Graphics Quality (1-7).",
+            Title = "Backdrop Frost Blur",
+            Description = "Soft spring-animated Lighting.BlurEffect for frosted glass on Mobile & PC (all Graphics).",
             Icon = "drop",
             IconColor = Theme.Accents.Cyan,
             Default = Theme.State.BlurEnabled,
             Callback = function(on) Theme.Set("BlurEnabled", on) end,
+        })
+        opticalCard:AddDivider()
+        opticalCard:AddToggle({
+            Title = "Per-Panel Acrylic Refraction",
+            Description = "Mounts camera-locked Glass panes behind cards via DepthOfField (Graphics >= 8).",
+            Icon = "spark",
+            IconColor = Theme.Accents.Purple,
+            Default = Theme.State.AcrylicBlur,
+            Callback = function(on) Theme.Set("AcrylicBlur", on) end,
         })
 
         local telemetryLbl = LabTab:AddLabel("Engine telemetry: initializing...", { Muted = true, TextSize = 11 })
