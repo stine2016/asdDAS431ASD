@@ -438,72 +438,83 @@ end
 
 __modules["Theme"] = function()
     -- Reconnect Glass Hub :: Liquid Glass Material & Appearance Theme Engine
-    -- Mirrors MasterKPG/rust-glass appearance controls:
+    -- Tuned directly to MasterKPG/rust-glass screenshots (sliders.jpg, settings.jpg, lab-clear.jpg, buttons.jpg)
     --   Appearance: "Auto" | "Light" | "Dark"
     --   Material Presets: "Regular" | "Clear" | "Thick" | "Lens"
-    --   Live parameters: Tint (Clear <-> Tinted), Rim, Sheen, Dispersion, Blur, Radius, Contrast
 
     local Theme = {}
 
     Theme.Presets = {
         Regular = {
             Name = "Regular",
-            GlassTint = 0.48,       -- 0 = ultra-clear crystal, 1 = deep frosted tinted
-            RimIntensity = 0.72,    -- Specular rim bevel strength
-            RimThickness = 1.35,    -- Glass edge stroke thickness
-            SheenIntensity = 0.55,  -- Top-left diagonal gloss sheen
-            Dispersion = 0.45,      -- Chromatic edge tint (cyan/indigo prism hint)
-            BlurAmount = 10,        -- Optional Lighting BlurEffect size
-            CornerRadius = 22,      -- Window/sidebar capsule corner radius
-            CardRadius = 16,        -- Inner card radius
-            ShadowAlpha = 0.52,     -- Colored ambient shadow opacity
-            Parallax = 0.55,        -- Cursor-driven specular shift
+            GlassTint = 0.42,       -- 0 = crystal clear glass, 1 = deep smoked frosted glass
+            RimIntensity = 0.62,    -- Delicate specular bevel glint (NOT loud wireframe)
+            RimThickness = 1.0,     -- Crisp 1px Apple Liquid Glass rim
+            SheenIntensity = 0.58,  -- Soft diagonal liquid gloss sheen
+            Dispersion = 0.45,      -- Subtle cyan/violet chromatic edge tint
+            NoiseOpacity = 0.06,    -- Frosted micro-grain texture
+            AcrylicBlur = true,     -- Per-panel DepthOfField + Glass mesh blur
+            GlobalBlur = false,     -- Optional full-screen BlurEffect fallback (for Graphics 1-7)
+            BlurAmount = 12,
+            CornerRadius = 24,
+            CardRadius = 18,
+            ShadowAlpha = 0.55,
+            Parallax = 0.55,
         },
         Clear = {
             Name = "Clear",
-            GlassTint = 0.16,
-            RimIntensity = 0.92,
-            RimThickness = 1.45,
-            SheenIntensity = 0.78,
-            Dispersion = 0.65,
-            BlurAmount = 6,
-            CornerRadius = 24,
-            CardRadius = 18,
-            ShadowAlpha = 0.36,
+            GlassTint = 0.14,
+            RimIntensity = 0.80,
+            RimThickness = 1.1,
+            SheenIntensity = 0.72,
+            Dispersion = 0.68,
+            NoiseOpacity = 0.04,
+            AcrylicBlur = true,
+            GlobalBlur = false,
+            BlurAmount = 8,
+            CornerRadius = 26,
+            CardRadius = 20,
+            ShadowAlpha = 0.40,
             Parallax = 0.80,
         },
         Thick = {
             Name = "Thick",
-            GlassTint = 0.82,
-            RimIntensity = 0.58,
-            RimThickness = 1.25,
+            GlassTint = 0.78,
+            RimIntensity = 0.48,
+            RimThickness = 1.0,
             SheenIntensity = 0.36,
-            Dispersion = 0.28,
-            BlurAmount = 16,
-            CornerRadius = 20,
-            CardRadius = 15,
-            ShadowAlpha = 0.66,
+            Dispersion = 0.25,
+            NoiseOpacity = 0.09,
+            AcrylicBlur = true,
+            GlobalBlur = false,
+            BlurAmount = 18,
+            CornerRadius = 22,
+            CardRadius = 16,
+            ShadowAlpha = 0.68,
             Parallax = 0.35,
         },
         Lens = {
             Name = "Lens",
-            GlassTint = 0.08,
-            RimIntensity = 1.00,
-            RimThickness = 1.65,
-            SheenIntensity = 0.95,
-            Dispersion = 0.90,
-            BlurAmount = 4,
-            CornerRadius = 26,
-            CardRadius = 20,
-            ShadowAlpha = 0.32,
+            GlassTint = 0.05,
+            RimIntensity = 0.95,
+            RimThickness = 1.25,
+            SheenIntensity = 0.88,
+            Dispersion = 0.92,
+            NoiseOpacity = 0.02,
+            AcrylicBlur = true,
+            GlobalBlur = false,
+            BlurAmount = 6,
+            CornerRadius = 28,
+            CardRadius = 22,
+            ShadowAlpha = 0.34,
             Parallax = 1.00,
         },
     }
 
     Theme.Accents = {
-        Blue   = Color3.fromRGB(10, 132, 255),   -- Apple Liquid Glass Blue (rust-glass default)
-        Cyan   = Color3.fromRGB(34, 211, 238),   -- Reconnect signature Cyan
-        Green  = Color3.fromRGB(48, 209, 88),    -- Liquid Switch Green
+        Blue   = Color3.fromRGB(10, 132, 255),
+        Cyan   = Color3.fromRGB(34, 211, 238),
+        Green  = Color3.fromRGB(48, 209, 88),
         Orange = Color3.fromRGB(255, 159, 10),
         Purple = Color3.fromRGB(191, 90, 242),
         Pink   = Color3.fromRGB(255, 55, 95),
@@ -513,84 +524,89 @@ __modules["Theme"] = function()
 
     local DarkPalette = {
         Mode = "Dark",
-        -- Glass fills (modulated dynamically by GlassTint)
-        SidebarBg         = Color3.fromRGB(18, 21, 28),
-        CanvasBg          = Color3.fromRGB(15, 18, 24),
-        CardBg            = Color3.fromRGB(26, 29, 36),
-        CardHoverBg       = Color3.fromRGB(36, 40, 50),
-        PillBg            = Color3.fromRGB(255, 255, 255),
-        PillActiveBg      = Color3.fromRGB(142, 152, 168),
-        InputBg           = Color3.fromRGB(20, 23, 30),
-        TrackOff          = Color3.fromRGB(120, 124, 134),
+        -- Deep obsidian smoked glass (matches rust-glass dark mode screenshots)
+        SidebarBg         = Color3.fromRGB(18, 20, 26),
+        SidebarGradTop    = Color3.fromRGB(40, 44, 56),
+        SidebarGradBot    = Color3.fromRGB(14, 16, 22),
+        CanvasBg          = Color3.fromRGB(14, 16, 22),
+        CardBg            = Color3.fromRGB(20, 22, 28),
+        CardGradTop       = Color3.fromRGB(34, 38, 48),
+        CardGradBot       = Color3.fromRGB(16, 18, 23),
+        PillBg            = Color3.fromRGB(36, 40, 50),
+        PillActiveBg      = Color3.fromRGB(165, 174, 192),
+        TrackOff          = Color3.fromRGB(115, 120, 132),
         Divider           = Color3.fromRGB(255, 255, 255),
-        DividerTrans      = 0.88,
+        DividerTrans      = 0.90,
         -- Text
         TextPrimary       = Color3.fromRGB(248, 250, 255),
-        TextSecondary     = Color3.fromRGB(184, 192, 206),
-        TextMuted         = Color3.fromRGB(132, 140, 156),
+        TextSecondary     = Color3.fromRGB(186, 194, 208),
+        TextMuted         = Color3.fromRGB(134, 142, 158),
         TextOnAccent      = Color3.fromRGB(255, 255, 255),
         -- Specular glass optical colors
         RimLight          = Color3.fromRGB(255, 255, 255),
-        RimChromaticA     = Color3.fromRGB(120, 220, 255),
-        RimChromaticB     = Color3.fromRGB(196, 155, 255),
+        RimChromaticA     = Color3.fromRGB(130, 220, 255),
+        RimChromaticB     = Color3.fromRGB(204, 165, 255),
         SheenColor        = Color3.fromRGB(255, 255, 255),
-        ShadowColor       = Color3.fromRGB(4, 6, 12),
-        -- Base transparencies at tint=0 vs tint=1
-        SidebarTransClear = 0.52,
-        SidebarTransTint  = 0.14,
-        CardTransClear    = 0.58,
+        ShadowColor       = Color3.fromRGB(0, 0, 0),
+        -- True glassy translucency range (clear <-> tinted)
+        SidebarTransClear = 0.68,
+        SidebarTransTint  = 0.22,
+        CardTransClear    = 0.64,
         CardTransTint     = 0.18,
         ControlTransClear = 0.72,
-        ControlTransTint  = 0.46,
-        PopoverTrans      = 0.14,
+        ControlTransTint  = 0.44,
+        PopoverTrans      = 0.18,
     }
 
     local LightPalette = {
         Mode = "Light",
-        SidebarBg         = Color3.fromRGB(246, 248, 252),
-        CanvasBg          = Color3.fromRGB(240, 244, 250),
-        CardBg            = Color3.fromRGB(255, 255, 255),
-        CardHoverBg       = Color3.fromRGB(242, 246, 252),
+        SidebarBg         = Color3.fromRGB(245, 247, 252),
+        SidebarGradTop    = Color3.fromRGB(255, 255, 255),
+        SidebarGradBot    = Color3.fromRGB(228, 234, 246),
+        CanvasBg          = Color3.fromRGB(242, 245, 250),
+        CardBg            = Color3.fromRGB(252, 253, 255),
+        CardGradTop       = Color3.fromRGB(255, 255, 255),
+        CardGradBot       = Color3.fromRGB(238, 242, 250),
         PillBg            = Color3.fromRGB(255, 255, 255),
         PillActiveBg      = Color3.fromRGB(255, 255, 255),
-        InputBg           = Color3.fromRGB(255, 255, 255),
-        TrackOff          = Color3.fromRGB(174, 180, 192),
+        TrackOff          = Color3.fromRGB(172, 178, 190),
         Divider           = Color3.fromRGB(20, 26, 38),
-        DividerTrans      = 0.89,
-        TextPrimary       = Color3.fromRGB(18, 22, 30),
-        TextSecondary     = Color3.fromRGB(72, 80, 96),
-        TextMuted         = Color3.fromRGB(116, 124, 140),
+        DividerTrans      = 0.90,
+        TextPrimary       = Color3.fromRGB(16, 20, 28),
+        TextSecondary     = Color3.fromRGB(70, 78, 94),
+        TextMuted         = Color3.fromRGB(112, 120, 136),
         TextOnAccent      = Color3.fromRGB(255, 255, 255),
         RimLight          = Color3.fromRGB(255, 255, 255),
-        RimChromaticA     = Color3.fromRGB(140, 210, 255),
-        RimChromaticB     = Color3.fromRGB(230, 190, 255),
+        RimChromaticA     = Color3.fromRGB(150, 215, 255),
+        RimChromaticB     = Color3.fromRGB(235, 198, 255),
         SheenColor        = Color3.fromRGB(255, 255, 255),
-        ShadowColor       = Color3.fromRGB(28, 38, 60),
-        SidebarTransClear = 0.42,
-        SidebarTransTint  = 0.12,
-        CardTransClear    = 0.38,
+        ShadowColor       = Color3.fromRGB(18, 26, 44),
+        SidebarTransClear = 0.52,
+        SidebarTransTint  = 0.14,
+        CardTransClear    = 0.44,
         CardTransTint     = 0.10,
         ControlTransClear = 0.56,
-        ControlTransTint  = 0.24,
-        PopoverTrans      = 0.10,
+        ControlTransTint  = 0.22,
+        PopoverTrans      = 0.12,
     }
 
     Theme.State = {
-        Appearance = "Dark",          -- "Auto" | "Light" | "Dark"
-        ResolvedMode = "Dark",        -- "Light" | "Dark"
+        Appearance = "Dark",
+        ResolvedMode = "Dark",
         Preset = "Regular",
         Accent = Theme.Accents.Blue,
-        GlassTint = 0.48,
-        RimIntensity = 0.72,
-        RimThickness = 1.35,
-        SheenIntensity = 0.55,
+        GlassTint = 0.42,
+        RimIntensity = 0.62,
+        RimThickness = 1.0,
+        SheenIntensity = 0.58,
         Dispersion = 0.45,
-        BlurEnabled = true,
-        BlurAmount = 10,
-        Refraction3D = false,
-        CornerRadius = 22,
-        CardRadius = 16,
-        ShadowAlpha = 0.52,
+        NoiseOpacity = 0.06,
+        AcrylicBlur = true,
+        BlurEnabled = false,      -- Full-screen Lighting.BlurEffect fallback (for low Graphics 1-7)
+        BlurAmount = 12,
+        CornerRadius = 24,
+        CardRadius = 18,
+        ShadowAlpha = 0.55,
         Parallax = 0.55,
         ReducedTransparency = false,
         ReducedMotion = false,
@@ -608,12 +624,8 @@ __modules["Theme"] = function()
         if not lighting then
             return "Dark"
         end
-        local okClock, clockTime = pcall(function()
-            return lighting.ClockTime
-        end)
-        local okBright, brightness = pcall(function()
-            return lighting.Brightness
-        end)
+        local okClock, clockTime = pcall(function() return lighting.ClockTime end)
+        local okBright, brightness = pcall(function() return lighting.Brightness end)
         if okClock and okBright then
             if clockTime >= 7.5 and clockTime <= 17.5 and brightness >= 1.6 then
                 return "Light"
@@ -636,41 +648,41 @@ __modules["Theme"] = function()
             return lerp(pal.SidebarTransClear, pal.SidebarTransTint, tint)
         elseif role == "Card" then
             return lerp(pal.CardTransClear, pal.CardTransTint, tint)
-        elseif role == "Control" then
+        elseif role == "Control" or role == "Pill" then
             return lerp(pal.ControlTransClear, pal.ControlTransTint, tint)
-        elseif role == "Window" then
-            return lerp(pal.SidebarTransClear + 0.04, pal.SidebarTransTint + 0.02, tint)
         elseif role == "Lens" then
-            return Theme.State.ReducedTransparency and 0.25 or lerp(0.84, 0.62, tint)
+            return Theme.State.ReducedTransparency and 0.28 or lerp(0.88, 0.72, tint)
         elseif role == "Popover" then
-            return Theme.State.ReducedTransparency and 0.04 or pal.PopoverTrans
+            return Theme.State.ReducedTransparency and 0.06 or pal.PopoverTrans
         end
-        return lerp(0.55, 0.16, tint)
+        return lerp(0.62, 0.20, tint)
     end
 
+    -- Delicate Apple Liquid Glass specular bevel:
+    -- bright glint ONLY at top-left & bottom-right corners, nearly invisible along flat sides!
     function Theme.GetRimSequence()
         local pal = Theme.GetPalette()
         local intensity = math.clamp(Theme.State.RimIntensity, 0, 1)
         if Theme.State.IncreaseContrast then
-            intensity = math.clamp(intensity + 0.25, 0, 1)
+            intensity = math.clamp(intensity + 0.28, 0, 1)
         end
-        -- Bright top-left & bottom-right specular rim, soft opposite diagonals
-        local bright = lerp(0.85, pal.Mode == "Light" and 0.05 or 0.22, intensity)
-        local mid = lerp(0.95, pal.Mode == "Light" and 0.58 or 0.78, intensity)
-        local dark = lerp(0.98, pal.Mode == "Light" and 0.72 or 0.88, intensity)
+
+        local peak = lerp(0.92, pal.Mode == "Light" and 0.14 or 0.34, intensity)
+        local fade = lerp(0.97, pal.Mode == "Light" and 0.74 or 0.88, intensity)
+        local side = lerp(0.99, pal.Mode == "Light" and 0.86 or 0.95, intensity)
 
         local transSeq = NumberSequence.new({
-            NumberSequenceKeypoint.new(0.00, bright),
-            NumberSequenceKeypoint.new(0.24, mid),
-            NumberSequenceKeypoint.new(0.50, dark),
-            NumberSequenceKeypoint.new(0.76, mid),
-            NumberSequenceKeypoint.new(1.00, math.clamp(bright + 0.14, 0, 1)),
+            NumberSequenceKeypoint.new(0.00, peak),
+            NumberSequenceKeypoint.new(0.18, fade),
+            NumberSequenceKeypoint.new(0.50, side),
+            NumberSequenceKeypoint.new(0.82, fade),
+            NumberSequenceKeypoint.new(1.00, math.clamp(peak + 0.16, 0, 1)),
         })
 
         local disp = math.clamp(Theme.State.Dispersion, 0, 1)
-        local cStart = pal.RimLight:Lerp(pal.RimChromaticA, disp * 0.48)
+        local cStart = pal.RimLight:Lerp(pal.RimChromaticA, disp * 0.45)
         local cMid = pal.RimLight
-        local cEnd = pal.RimLight:Lerp(pal.RimChromaticB, disp * 0.42)
+        local cEnd = pal.RimLight:Lerp(pal.RimChromaticB, disp * 0.40)
 
         local colorSeq = ColorSequence.new({
             ColorSequenceKeypoint.new(0.00, cStart),
@@ -684,14 +696,14 @@ __modules["Theme"] = function()
     function Theme.GetSheenSequence()
         local sheen = math.clamp(Theme.State.SheenIntensity, 0, 1)
         local pal = Theme.GetPalette()
-        local topAlpha = lerp(0.99, pal.Mode == "Light" and 0.52 or 0.82, sheen)
-        local midAlpha = lerp(1.00, pal.Mode == "Light" and 0.86 or 0.96, sheen)
-        local botAlpha = lerp(1.00, pal.Mode == "Light" and 0.76 or 0.92, sheen)
+        local topAlpha = lerp(0.99, pal.Mode == "Light" and 0.46 or 0.84, sheen)
+        local midAlpha = lerp(1.00, pal.Mode == "Light" and 0.88 or 0.97, sheen)
+        local botAlpha = lerp(1.00, pal.Mode == "Light" and 0.78 or 0.93, sheen)
 
         return NumberSequence.new({
             NumberSequenceKeypoint.new(0.00, topAlpha),
-            NumberSequenceKeypoint.new(0.32, midAlpha),
-            NumberSequenceKeypoint.new(0.75, 0.99),
+            NumberSequenceKeypoint.new(0.28, midAlpha),
+            NumberSequenceKeypoint.new(0.76, 0.99),
             NumberSequenceKeypoint.new(1.00, botAlpha),
         })
     end
@@ -719,15 +731,14 @@ __modules["Theme"] = function()
 
     function Theme.ApplyPreset(presetName)
         local p = Theme.Presets[presetName]
-        if not p then
-            return
-        end
+        if not p then return end
         Theme.State.Preset = p.Name
         Theme.State.GlassTint = p.GlassTint
         Theme.State.RimIntensity = p.RimIntensity
         Theme.State.RimThickness = p.RimThickness
         Theme.State.SheenIntensity = p.SheenIntensity
         Theme.State.Dispersion = p.Dispersion
+        Theme.State.NoiseOpacity = p.NoiseOpacity
         Theme.State.BlurAmount = p.BlurAmount
         Theme.State.CornerRadius = p.CornerRadius
         Theme.State.CardRadius = p.CardRadius
@@ -761,65 +772,215 @@ __modules["Theme"] = function()
 end
 
 __modules["Icons"] = function()
-    -- Reconnect Glass Hub :: Zero-Dependency Crisp Icon System
-    -- Uses clean Unicode geometric symbols + optional rbxassetid ImageLabels
-    -- so icons NEVER show broken grey boxes across any executor or game.
+    -- Reconnect Glass Hub :: Pure Roblox Geometric Vector Icon System
+    -- 100% built from Frame/UICorner/UIStroke primitives (plus optional rbxassetid:// support).
+    -- GUARANTEED zero missing-glyph boxes ("[]") on Android, iOS, macOS, and Windows!
 
     local Icons = {}
 
-    Icons.Glyphs = {
-        -- Navigation
-        home      = "⌂",
-        scripts   = "⌘",
-        code      = "</>",
-        player    = "◉",
-        movement  = "⚡",
-        world     = "◐",
-        visuals   = "◈",
-        lab       = "✦",
-        material  = "◌",
-        settings  = "⚙",
-        sliders   = "≡",
-        segments  = "▤",
-        buttons   = "●",
-        feedback  = "◔",
-        windows   = "❐",
+    local function makeBar(parent, w, h, x, y, rot, col, radius)
+        local f = Instance.new("Frame")
+        f.AnchorPoint = Vector2.new(0.5, 0.5)
+        f.Position = UDim2.fromScale(x, y)
+        f.Size = UDim2.fromScale(w, h)
+        f.Rotation = rot or 0
+        f.BackgroundColor3 = col
+        f.BorderSizePixel = 0
+        f.ZIndex = parent.ZIndex + 1
+        f.Parent = parent
+        if radius ~= 0 then
+            local c = Instance.new("UICorner")
+            c.CornerRadius = UDim.new(1, 0)
+            c.Parent = f
+        end
+        return f
+    end
 
-        -- Actions & Status
-        play      = "▶",
-        stop      = "■",
-        search    = "⌕",
-        copy      = "❏",
-        check     = "✓",
-        close     = "✕",
-        minimize  = "–",
-        plus      = "+",
-        minus     = "−",
-        chevronR  = "›",
-        chevronD  = "⌄",
-        updown    = "↕",
-        refresh   = "↻",
-        star      = "★",
-        spark     = "✦",
-        shield    = "⛨",
-        bolt      = "⚡",
-        eye       = "◎",
-        palette   = "◈",
-        key       = "⌘",
-        trash     = "⌫",
-        info      = "i",
-        warn      = "!",
-        globe     = "⊕",
-        moon      = "☾",
-        sun       = "☀",
-        drop      = "💧",
-        cube      = "❖",
-        terminal  = ">_",
-    }
+    local function makeRing(parent, w, h, x, y, thickness, col, cornerRadius)
+        local f = Instance.new("Frame")
+        f.AnchorPoint = Vector2.new(0.5, 0.5)
+        f.Position = UDim2.fromScale(x, y)
+        f.Size = UDim2.fromScale(w, h)
+        f.BackgroundTransparency = 1
+        f.BorderSizePixel = 0
+        f.ZIndex = parent.ZIndex + 1
+        f.Parent = parent
+        local c = Instance.new("UICorner")
+        c.CornerRadius = cornerRadius or UDim.new(1, 0)
+        c.Parent = f
+        local s = Instance.new("UIStroke")
+        s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        s.Color = col
+        s.Thickness = thickness or 1.6
+        s.Parent = f
+        return f, s
+    end
 
-    -- Create either an ImageLabel (if icon starts with rbxassetid://) or a crisp TextLabel glyph
+    local function applyColorToTree(root, color)
+        for _, desc in ipairs(root:GetDescendants()) do
+            if desc:IsA("Frame") and desc.BackgroundTransparency < 1 then
+                desc.BackgroundColor3 = color
+            elseif desc:IsA("UIStroke") then
+                desc.Color = color
+            elseif desc:IsA("TextLabel") then
+                desc.TextColor3 = color
+            elseif desc:IsA("ImageLabel") then
+                desc.ImageColor3 = color
+            end
+        end
+    end
+
+    -- Set icon color regardless of whether it's a Vector Frame, TextLabel, or ImageLabel
+    function Icons.SetColor(iconObj, color)
+        if not iconObj or not iconObj.Parent then return end
+        if iconObj:IsA("ImageLabel") then
+            iconObj.ImageColor3 = color
+        elseif iconObj:IsA("TextLabel") then
+            iconObj.TextColor3 = color
+        else
+            applyColorToTree(iconObj, color)
+        end
+    end
+
+    local function drawVector(container, name, col)
+        local n = tostring(name or "dot")
+
+        if n == "close" then
+            makeBar(container, 0.78, 0.13, 0.5, 0.5, 45, col)
+            makeBar(container, 0.78, 0.13, 0.5, 0.5, -45, col)
+
+        elseif n == "minimize" or n == "minus" then
+            makeBar(container, 0.72, 0.13, 0.5, 0.5, 0, col)
+
+        elseif n == "plus" then
+            makeBar(container, 0.72, 0.13, 0.5, 0.5, 0, col)
+            makeBar(container, 0.13, 0.72, 0.5, 0.5, 0, col)
+
+        elseif n == "menu" or n == "sliders" then
+            makeBar(container, 0.78, 0.11, 0.5, 0.26, 0, col)
+            makeBar(container, 0.78, 0.11, 0.5, 0.50, 0, col)
+            makeBar(container, 0.78, 0.11, 0.5, 0.74, 0, col)
+
+        elseif n == "home" then
+            makeBar(container, 0.56, 0.12, 0.33, 0.36, -40, col)
+            makeBar(container, 0.56, 0.12, 0.67, 0.36, 40, col)
+            makeRing(container, 0.58, 0.44, 0.5, 0.68, 1.5, col, UDim.new(0, 2))
+
+        elseif n == "scripts" or n == "code" or n == "terminal" then
+            makeBar(container, 0.42, 0.11, 0.28, 0.38, 42, col)
+            makeBar(container, 0.42, 0.11, 0.28, 0.62, -42, col)
+            makeBar(container, 0.38, 0.11, 0.70, 0.68, 0, col)
+
+        elseif n == "player" then
+            makeRing(container, 0.38, 0.38, 0.5, 0.30, 1.5, col)
+            makeRing(container, 0.70, 0.36, 0.5, 0.78, 1.5, col, UDim.new(0.5, 0))
+
+        elseif n == "world" or n == "globe" then
+            makeRing(container, 0.78, 0.78, 0.5, 0.5, 1.5, col)
+            makeBar(container, 0.74, 0.09, 0.5, 0.5, 0, col)
+            makeRing(container, 0.38, 0.76, 0.5, 0.5, 1.2, col)
+
+        elseif n == "lab" or n == "spark" or n == "star" or n == "material" then
+            -- Crisp 4-point crystal diamond sparkle
+            makeBar(container, 0.78, 0.14, 0.5, 0.5, 0, col)
+            makeBar(container, 0.14, 0.78, 0.5, 0.5, 0, col)
+            local d = makeBar(container, 0.38, 0.38, 0.5, 0.5, 45, col, 0)
+            local dc = Instance.new("UICorner")
+            dc.CornerRadius = UDim.new(0, 2)
+            dc.Parent = d
+
+        elseif n == "settings" then
+            makeRing(container, 0.56, 0.56, 0.5, 0.5, 2.0, col)
+            makeBar(container, 0.16, 0.88, 0.5, 0.5, 0, col)
+            makeBar(container, 0.88, 0.16, 0.5, 0.5, 0, col)
+            makeBar(container, 0.15, 0.82, 0.5, 0.5, 45, col)
+            makeBar(container, 0.15, 0.82, 0.5, 0.5, -45, col)
+
+        elseif n == "search" then
+            makeRing(container, 0.56, 0.56, 0.42, 0.42, 1.6, col)
+            makeBar(container, 0.36, 0.13, 0.74, 0.74, 45, col)
+
+        elseif n == "refresh" then
+            makeRing(container, 0.72, 0.72, 0.5, 0.5, 1.6, col)
+            makeBar(container, 0.28, 0.12, 0.78, 0.26, 45, col)
+            makeBar(container, 0.28, 0.12, 0.66, 0.18, -35, col)
+
+        elseif n == "play" then
+            makeBar(container, 0.14, 0.68, 0.32, 0.5, 0, col)
+            makeBar(container, 0.56, 0.13, 0.56, 0.35, 32, col)
+            makeBar(container, 0.56, 0.13, 0.56, 0.65, -32, col)
+
+        elseif n == "copy" then
+            makeRing(container, 0.52, 0.58, 0.40, 0.40, 1.4, col, UDim.new(0, 3))
+            makeRing(container, 0.52, 0.58, 0.62, 0.62, 1.4, col, UDim.new(0, 3))
+
+        elseif n == "check" then
+            makeBar(container, 0.36, 0.13, 0.32, 0.60, 45, col)
+            makeBar(container, 0.66, 0.13, 0.62, 0.48, -48, col)
+
+        elseif n == "shield" then
+            makeRing(container, 0.68, 0.76, 0.5, 0.5, 1.6, col, UDim.new(0, 4))
+            makeBar(container, 0.12, 0.44, 0.5, 0.5, 0, col)
+
+        elseif n == "bolt" or n == "movement" then
+            makeBar(container, 0.48, 0.13, 0.46, 0.32, -55, col)
+            makeBar(container, 0.46, 0.12, 0.50, 0.50, 0, col)
+            makeBar(container, 0.48, 0.13, 0.54, 0.68, -55, col)
+
+        elseif n == "eye" or n == "visuals" then
+            makeRing(container, 0.84, 0.50, 0.5, 0.5, 1.5, col)
+            makeBar(container, 0.26, 0.26, 0.5, 0.5, 0, col)
+
+        elseif n == "sun" then
+            makeBar(container, 0.38, 0.38, 0.5, 0.5, 0, col)
+            makeBar(container, 0.11, 0.88, 0.5, 0.5, 0, col)
+            makeBar(container, 0.88, 0.11, 0.5, 0.5, 0, col)
+
+        elseif n == "moon" then
+            makeRing(container, 0.70, 0.70, 0.5, 0.5, 1.8, col)
+            makeBar(container, 0.34, 0.34, 0.62, 0.38, 0, col)
+
+        elseif n == "drop" then
+            local d = makeBar(container, 0.48, 0.48, 0.5, 0.58, 45, col, 0)
+            local dc = Instance.new("UICorner")
+            dc.CornerRadius = UDim.new(0.42, 0)
+            dc.Parent = d
+            makeBar(container, 0.24, 0.34, 0.5, 0.32, 0, col)
+
+        elseif n == "key" then
+            makeRing(container, 0.42, 0.42, 0.32, 0.5, 1.5, col)
+            makeBar(container, 0.44, 0.12, 0.68, 0.5, 0, col)
+            makeBar(container, 0.12, 0.24, 0.78, 0.60, 0, col)
+
+        elseif n == "trash" then
+            makeBar(container, 0.72, 0.11, 0.5, 0.26, 0, col)
+            makeRing(container, 0.56, 0.56, 0.5, 0.60, 1.4, col, UDim.new(0, 2))
+
+        elseif n == "warn" then
+            makeBar(container, 0.14, 0.44, 0.5, 0.38, 0, col)
+            makeBar(container, 0.16, 0.16, 0.5, 0.74, 0, col)
+
+        elseif n == "info" then
+            makeBar(container, 0.16, 0.16, 0.5, 0.26, 0, col)
+            makeBar(container, 0.14, 0.42, 0.5, 0.60, 0, col)
+
+        elseif n == "windows" or n == "cube" then
+            makeRing(container, 0.74, 0.64, 0.5, 0.5, 1.5, col, UDim.new(0, 3))
+            makeBar(container, 0.70, 0.10, 0.5, 0.34, 0, col)
+
+        elseif n == "updown" then
+            makeBar(container, 0.36, 0.12, 0.38, 0.34, -40, col)
+            makeBar(container, 0.36, 0.12, 0.62, 0.34, 40, col)
+            makeBar(container, 0.36, 0.12, 0.38, 0.66, 40, col)
+            makeBar(container, 0.36, 0.12, 0.62, 0.66, -40, col)
+
+        else
+            makeBar(container, 0.42, 0.42, 0.5, 0.5, 0, col)
+        end
+    end
+
     function Icons.Create(parent, iconName, sizePx, color)
-        sizePx = sizePx or 16
+        sizePx = sizePx or 15
         color = color or Color3.fromRGB(245, 248, 255)
 
         if typeof(iconName) == "string" and string.sub(iconName, 1, 13) == "rbxassetid://" then
@@ -834,22 +995,18 @@ __modules["Icons"] = function()
             return img, "Image"
         end
 
-        local glyph = Icons.Glyphs[iconName] or tostring(iconName or "•")
-        local lbl = Instance.new("TextLabel")
-        lbl.Name = "Icon"
-        lbl.BackgroundTransparency = 1
-        lbl.Size = UDim2.fromOffset(sizePx + 4, sizePx + 4)
-        lbl.Font = Enum.Font.GothamBold
-        lbl.Text = glyph
-        lbl.TextColor3 = color
-        lbl.TextSize = math.max(11, math.floor(sizePx * 0.92))
-        lbl.TextXAlignment = Enum.TextXAlignment.Center
-        lbl.TextYAlignment = Enum.TextYAlignment.Center
-        lbl.Parent = parent
-        return lbl, "Text"
+        local holder = Instance.new("Frame")
+        holder.Name = "Icon_" .. tostring(iconName or "dot")
+        holder.BackgroundTransparency = 1
+        holder.Size = UDim2.fromOffset(sizePx, sizePx)
+        holder.ZIndex = (parent and parent.ZIndex or 4) + 1
+        holder.Parent = parent
+
+        drawVector(holder, iconName, color)
+        return holder, "Vector"
     end
 
-    -- Create an Apple Settings-style rounded colored icon badge (as seen in rust-glass settings.jpg)
+    -- Apple Settings-style rounded colored icon badge (as seen in rust-glass settings.jpg)
     function Icons.CreateBadge(parent, iconName, bgColor, sizePx)
         sizePx = sizePx or 26
         local badge = Instance.new("Frame")
@@ -857,6 +1014,7 @@ __modules["Icons"] = function()
         badge.Size = UDim2.fromOffset(sizePx, sizePx)
         badge.BackgroundColor3 = bgColor or Color3.fromRGB(10, 132, 255)
         badge.BorderSizePixel = 0
+        badge.ZIndex = (parent and parent.ZIndex or 4) + 1
         badge.Parent = parent
 
         local corner = Instance.new("UICorner")
@@ -867,7 +1025,7 @@ __modules["Icons"] = function()
         grad.Rotation = 135
         grad.Color = ColorSequence.new({
             ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(208, 214, 226)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(210, 216, 230)),
         })
         grad.Parent = badge
 
@@ -882,14 +1040,14 @@ __modules["Icons"] = function()
 end
 
 __modules["Glass"] = function()
-    -- Reconnect Glass Hub :: Liquid Glass Surface & Optical Engine
-    -- Emulates MasterKPG/rust-glass optical stack in Roblox CoreGui:
-    --   1. Translucent frosted glass body (clear <-> tinted)
-    --   2. Specular beveled rim light (UIStroke + diagonal UIGradient + chromatic dispersion)
-    --   3. Inner curved caustic sheen + top specular edge highlight
-    --   4. Cursor-reactive parallax lighting
-    --   5. Colored ambient shadow behind floating glass layers
-    --   6. Optional Lighting BlurEffect + optional 3D Glass material refraction pane
+    -- Reconnect Glass Hub :: True Roblox Liquid Glass & Per-Panel Acrylic Engine
+    -- Combines:
+    --   1. Real Per-Panel Acrylic Frosted Blur + Refraction (DepthOfFieldEffect + camera-locked Glass SpecialMesh)
+    --      -> Blurs & refracts ONLY behind each glass panel while keeping the 3D world outside razor sharp!
+    --   2. Real Feathered 9-Slice Soft Drop Shadow (rbxassetid://8992230677) — ZERO hard rectangle ghost boxes!
+    --   3. Frosted Micro-Grain Noise Layer (rbxassetid://9968344227) + Liquid Depth Gradient
+    --   4. Delicate 1px Specular Bevel Rim (UIStroke + diagonal chromatic UIGradient + cursor parallax)
+    --   5. Optional Global BlurEffect fallback for low-spec mobile devices (Graphics 1-7)
 
     local Glass = {}
 
@@ -899,40 +1057,342 @@ __modules["Glass"] = function()
 
     local surfaces = {}
     local surfaceCount = 0
-    local blurEffect = nil
-    local blurSpring = nil
+    local acrylicBinders = {} -- active per-panel Glass blur panes
+
+    -- Lighting effects
+    local dofEffect = nil
+    local savedDofs = {}
+    local blurFolder = nil
+    local globalBlurEffect = nil
+    local globalBlurSpring = nil
+
     local hubVisible = true
     local parallaxConn = nil
-    local refractionConn = nil
-    local refractionPart = nil
-    local refractionTargetFrame = nil
+    local camConns = {}
     local themeUnsub = nil
+    local pointerNorm = Vector2.new(0, 0)
 
-    local pointerNorm = Vector2.new(0, 0) -- -1..1 relative to viewport center
+    local SHADOW_ASSET = "rbxassetid://8992230677"
+    local NOISE_ASSET  = "rbxassetid://9968344227"
+
+    local function mapRange(v, inMin, inMax, outMin, outMax)
+        return (v - inMin) * (outMax - outMin) / (inMax - inMin) + outMin
+    end
+
+    local function screenToWorld(pos2d, distance)
+        local cam = Services.Workspace.CurrentCamera
+        if not cam then return Vector3.zero end
+        local ray = cam:ScreenPointToRay(pos2d.X, pos2d.Y)
+        return ray.Origin + ray.Direction * distance
+    end
+
+    local function getAcrylicInset()
+        local cam = Services.Workspace.CurrentCamera
+        local vpY = cam and cam.ViewportSize.Y or 720
+        return mapRange(vpY, 0, 2560, 6, 42)
+    end
+
+    -- ============================================================
+    -- PER-PANEL REAL ACRYLIC BLUR (DepthOfField + Glass SpecialMesh)
+    -- ============================================================
+    local function ensureDofAndFolder()
+        if not blurFolder or not blurFolder.Parent then
+            local cam = Services.Workspace.CurrentCamera
+            if cam then
+                local existing = cam:FindFirstChild("ReconnectGlassAcrylic")
+                if existing then existing:Destroy() end
+                blurFolder = Instance.new("Folder")
+                blurFolder.Name = "ReconnectGlassAcrylic"
+                blurFolder.Parent = cam
+            end
+        end
+
+        if not dofEffect then
+            -- Save existing DepthOfFieldEffects so we restore them cleanly on destroy
+            table.clear(savedDofs)
+            for _, child in ipairs(Services.Lighting:GetChildren()) do
+                if child:IsA("DepthOfFieldEffect") and child.Name ~= "ReconnectGlassDOF" then
+                    savedDofs[child] = child.Enabled
+                end
+            end
+            dofEffect = Instance.new("DepthOfFieldEffect")
+            dofEffect.Name = "ReconnectGlassDOF"
+            dofEffect.FarIntensity = 0
+            dofEffect.FocusDistance = 0.05
+            dofEffect.InFocusRadius = 0.1
+            dofEffect.NearIntensity = 1
+            dofEffect.Enabled = false
+        end
+    end
+
+    local function syncAcrylicSystem()
+        if not Services then return end
+        local wantAcrylic = hubVisible and Theme.State.AcrylicBlur and not Theme.State.ReducedTransparency
+
+        if wantAcrylic then
+            ensureDofAndFolder()
+            for eff in pairs(savedDofs) do
+                if eff and eff.Parent then
+                    pcall(function() eff.Enabled = false end)
+                end
+            end
+            if dofEffect then
+                dofEffect.Parent = Services.Lighting
+                dofEffect.Enabled = true
+            end
+        else
+            if dofEffect then
+                dofEffect.Enabled = false
+                dofEffect.Parent = nil
+            end
+            for eff, wasEnabled in pairs(savedDofs) do
+                if eff and eff.Parent then
+                    pcall(function() eff.Enabled = wasEnabled end)
+                end
+            end
+        end
+
+        for binder in pairs(acrylicBinders) do
+            binder:Update()
+        end
+    end
+
+    local function isActuallyVisible(guiObj)
+        local cur = guiObj
+        while cur do
+            if cur:IsA("GuiObject") and not cur.Visible then
+                return false
+            elseif cur:IsA("ScreenGui") and not cur.Enabled then
+                return false
+            end
+            cur = cur.Parent
+        end
+        return true
+    end
+
+    -- Attach a real 3D camera-locked Glass mesh behind a specific GuiObject
+    function Glass.AttachAcrylicBlur(targetFrame, distance)
+        if not Services or not targetFrame then return nil end
+        ensureDofAndFolder()
+
+        local part = Instance.new("Part")
+        part.Name = "AcrylicPane"
+        part.Color = Color3.new(0, 0, 0)
+        part.Material = Enum.Material.Glass
+        part.Size = Vector3.new(1, 1, 0)
+        part.Anchored = true
+        part.CanCollide = false
+        part.CanTouch = false
+        part.CanQuery = false
+        part.Locked = true
+        part.CastShadow = false
+        part.Transparency = 1
+
+        local mesh = Instance.new("SpecialMesh")
+        mesh.Name = "Mesh"
+        mesh.MeshType = Enum.MeshType.Brick
+        mesh.Offset = Vector3.new(0, 0, -0.000001)
+        mesh.Parent = part
+
+        part.Parent = blurFolder
+
+        local dist = distance or 0.001
+        local binder = {
+            frame = targetFrame,
+            part = part,
+            mesh = mesh,
+            conns = {},
+            alive = true,
+        }
+
+        function binder:Update()
+            if not self.alive or not self.part or not self.part.Parent then return end
+            local want = hubVisible
+                and Theme.State.AcrylicBlur
+                and not Theme.State.ReducedTransparency
+                and self.frame
+                and self.frame.Parent
+                and isActuallyVisible(self.frame)
+
+            if not want then
+                self.part.Transparency = 1
+                return
+            end
+
+            local cam = Services.Workspace.CurrentCamera
+            if not cam then
+                self.part.Transparency = 1
+                return
+            end
+
+            local absPos = self.frame.AbsolutePosition
+            local absSize = self.frame.AbsoluteSize
+            if absSize.X < 10 or absSize.Y < 10 then
+                self.part.Transparency = 1
+                return
+            end
+
+            -- Clip check against viewport bounds (prevents off-screen scrolled cards from leaking blur)
+            local vp = cam.ViewportSize
+            local x1 = math.clamp(absPos.X, 0, vp.X)
+            local y1 = math.clamp(absPos.Y, 0, vp.Y)
+            local x2 = math.clamp(absPos.X + absSize.X, 0, vp.X)
+            local y2 = math.clamp(absPos.Y + absSize.Y, 0, vp.Y)
+
+            -- Also respect ancestor ScrollingFrame clipping bounds if inside one!
+            local scroll = self.frame:FindFirstAncestorOfClass("ScrollingFrame")
+            if scroll then
+                local sp = scroll.AbsolutePosition
+                local ss = scroll.AbsoluteSize
+                x1 = math.max(x1, sp.X)
+                y1 = math.max(y1, sp.Y)
+                x2 = math.min(x2, sp.X + ss.X)
+                y2 = math.min(y2, sp.Y + ss.Y)
+            end
+
+            local inset = getAcrylicInset()
+            x1 = x1 + inset * 0.5
+            y1 = y1 + inset * 0.5
+            x2 = x2 - inset * 0.5
+            y2 = y2 - inset * 0.5
+
+            if (x2 - x1) < 8 or (y2 - y1) < 8 then
+                self.part.Transparency = 1
+                return
+            end
+
+            local tl = screenToWorld(Vector2.new(x1, y1), dist)
+            local tr = screenToWorld(Vector2.new(x2, y1), dist)
+            local br = screenToWorld(Vector2.new(x2, y2), dist)
+
+            local w = (tr - tl).Magnitude
+            local h = (tr - br).Magnitude
+            local cf = cam.CFrame
+
+            self.part.CFrame = CFrame.fromMatrix((tl + br) * 0.5, cf.XVector, cf.YVector, cf.ZVector)
+            self.mesh.Scale = Vector3.new(w, h, 0)
+            self.part.Transparency = 0.98
+        end
+
+        function binder:Destroy()
+            if not self.alive then return end
+            self.alive = false
+            acrylicBinders[self] = nil
+            for _, c in ipairs(self.conns) do
+                pcall(function() c:Disconnect() end)
+            end
+            table.clear(self.conns)
+            if self.part then
+                pcall(function() self.part:Destroy() end)
+                self.part = nil
+            end
+        end
+
+        table.insert(binder.conns, targetFrame:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+            binder:Update()
+        end))
+        table.insert(binder.conns, targetFrame:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+            binder:Update()
+        end))
+        table.insert(binder.conns, targetFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+            binder:Update()
+        end))
+        targetFrame.Destroying:Connect(function()
+            binder:Destroy()
+        end)
+
+        acrylicBinders[binder] = true
+        binder:Update()
+        return binder
+    end
+
+    -- ============================================================
+    -- OPTIONAL GLOBAL BLUR FALLBACK (for low Graphics 1-7 devices)
+    -- ============================================================
+    local function ensureGlobalBlur()
+        if globalBlurEffect and globalBlurEffect.Parent then
+            return globalBlurEffect
+        end
+        local existing = Services.Lighting:FindFirstChild("ReconnectGlassBlur")
+        if existing and existing:IsA("BlurEffect") then
+            globalBlurEffect = existing
+        else
+            globalBlurEffect = Instance.new("BlurEffect")
+            globalBlurEffect.Name = "ReconnectGlassBlur"
+            globalBlurEffect.Size = 0
+            globalBlurEffect.Enabled = false
+            globalBlurEffect.Parent = Services.Lighting
+        end
+
+        if not globalBlurSpring then
+            globalBlurSpring = Spring.new(0, 220, 24, function(val)
+                if globalBlurEffect and globalBlurEffect.Parent then
+                    local clamped = math.max(0, val)
+                    globalBlurEffect.Size = clamped
+                    globalBlurEffect.Enabled = clamped > 0.15
+                end
+            end)
+        end
+        return globalBlurEffect
+    end
+
+    function Glass.UpdateBlurTarget()
+        if not Services then return end
+        local wantGlobal = hubVisible and Theme.State.BlurEnabled and not Theme.State.ReducedTransparency
+        local targetSize = wantGlobal and math.clamp(Theme.State.BlurAmount, 0, 28) or 0
+        if targetSize > 0 or globalBlurEffect then
+            ensureGlobalBlur()
+            if globalBlurSpring then
+                globalBlurSpring:SetTarget(targetSize)
+            end
+        end
+    end
+
+    -- ============================================================
+    -- INIT & CAMERA HOOKS
+    -- ============================================================
+    local function hookCamera(cam)
+        for _, c in ipairs(camConns) do
+            pcall(function() c:Disconnect() end)
+        end
+        table.clear(camConns)
+        if not cam then return end
+
+        local function updateAllAcrylic()
+            if not hubVisible or not Theme.State.AcrylicBlur then return end
+            for binder in pairs(acrylicBinders) do
+                binder:Update()
+            end
+        end
+
+        table.insert(camConns, cam:GetPropertyChangedSignal("CFrame"):Connect(updateAllAcrylic))
+        table.insert(camConns, cam:GetPropertyChangedSignal("ViewportSize"):Connect(updateAllAcrylic))
+        table.insert(camConns, cam:GetPropertyChangedSignal("FieldOfView"):Connect(updateAllAcrylic))
+    end
 
     function Glass.Init(deps)
         Services = deps.Services
         Spring = deps.Spring
         Theme = deps.Theme
 
-        -- Subscribe to live Theme changes (Material Lab / Sidebar Footer)
+        hookCamera(Services.Workspace.CurrentCamera)
+        table.insert(camConns, Services.Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+            hookCamera(Services.Workspace.CurrentCamera)
+            syncAcrylicSystem()
+        end))
+
         themeUnsub = Theme.Subscribe(function()
             Glass.RefreshAll()
             Glass.UpdateBlurTarget()
-            Glass.SyncRefraction3D()
+            syncAcrylicSystem()
         end)
 
-        -- Pointer-driven subtle specular parallax (throttled on mouse move, zero idle cost)
         parallaxConn = Services.UserInputService.InputChanged:Connect(function(input)
             if not hubVisible or Theme.State.ReducedMotion or Theme.State.Parallax <= 0.01 then
                 return
             end
             if input.UserInputType == Enum.UserInputType.MouseMovement then
-                local cam = Services.Workspace.CurrentCamera
-                if not cam then
-                    return
-                end
-                local vp = cam.ViewportSize
+                local vp = Services.GetViewportSize()
                 if vp.X > 0 and vp.Y > 0 then
                     local nx = ((input.Position.X / vp.X) - 0.5) * 2
                     local ny = ((input.Position.Y / vp.Y) - 0.5) * 2
@@ -950,135 +1410,18 @@ __modules["Glass"] = function()
     function Glass.SetHubVisible(visible)
         hubVisible = visible and true or false
         Glass.UpdateBlurTarget()
-        Glass.SyncRefraction3D()
+        syncAcrylicSystem()
     end
 
-    function Glass.SetRefractionTarget(frame)
-        refractionTargetFrame = frame
-        Glass.SyncRefraction3D()
-    end
-
-    function Glass._ensureBlur()
-        if blurEffect and blurEffect.Parent then
-            return blurEffect
-        end
-        local existing = Services.Lighting:FindFirstChild("ReconnectGlassBlur")
-        if existing and existing:IsA("BlurEffect") then
-            blurEffect = existing
-        else
-            blurEffect = Instance.new("BlurEffect")
-            blurEffect.Name = "ReconnectGlassBlur"
-            blurEffect.Size = 0
-            blurEffect.Enabled = true
-            blurEffect.Parent = Services.Lighting
-        end
-
-        if not blurSpring then
-            blurSpring = Spring.new(0, 220, 24, function(val)
-                if blurEffect and blurEffect.Parent then
-                    local clamped = math.max(0, val)
-                    blurEffect.Size = clamped
-                    blurEffect.Enabled = clamped > 0.15
-                end
-            end)
-        end
-        return blurEffect
-    end
-
-    function Glass.UpdateBlurTarget()
-        if not Services then
-            return
-        end
-        local wantBlur = hubVisible and Theme.State.BlurEnabled and not Theme.State.ReducedTransparency
-        local targetSize = wantBlur and math.clamp(Theme.State.BlurAmount, 0, 28) or 0
-        if targetSize > 0 or blurEffect then
-            Glass._ensureBlur()
-            if blurSpring then
-                blurSpring:SetTarget(targetSize)
-            end
+    function Glass.RefreshAcrylic()
+        for binder in pairs(acrylicBinders) do
+            binder:Update()
         end
     end
 
-    -- Experimental 3D camera-locked Glass pane (works best on Roblox Graphics >= 8)
-    function Glass.SyncRefraction3D()
-        local shouldRun = hubVisible
-            and Theme.State.Refraction3D
-            and not Theme.State.ReducedTransparency
-            and refractionTargetFrame ~= nil
-            and refractionTargetFrame.Parent ~= nil
-
-        if not shouldRun then
-            if refractionConn then
-                refractionConn:Disconnect()
-                refractionConn = nil
-            end
-            if refractionPart then
-                pcall(function() refractionPart:Destroy() end)
-                refractionPart = nil
-            end
-            return
-        end
-
-        if not refractionPart then
-            local part = Instance.new("Part")
-            part.Name = "ReconnectGlassRefractor"
-            part.Material = Enum.Material.Glass
-            part.Transparency = 0.96
-            part.Reflectance = 0.15
-            part.Color = Color3.fromRGB(220, 236, 255)
-            part.Anchored = true
-            part.CanCollide = false
-            part.CanTouch = false
-            part.CanQuery = false
-            part.CastShadow = false
-            part.Size = Vector3.new(1, 1, 0.05)
-
-            local mesh = Instance.new("BlockMesh")
-            mesh.Scale = Vector3.new(1, 1, 0.2)
-            mesh.Parent = part
-
-            part.Parent = Services.Workspace.CurrentCamera
-            refractionPart = part
-        end
-
-        if not refractionConn then
-            refractionConn = Services.RunService.RenderStepped:Connect(function()
-                local cam = Services.Workspace.CurrentCamera
-                if not cam or not refractionPart or not refractionTargetFrame or not refractionTargetFrame.Visible then
-                    return
-                end
-                if refractionPart.Parent ~= cam then
-                    refractionPart.Parent = cam
-                end
-                local absPos = refractionTargetFrame.AbsolutePosition
-                local absSize = refractionTargetFrame.AbsoluteSize
-                if absSize.X < 4 or absSize.Y < 4 then
-                    return
-                end
-
-                local depth = 1.6
-                local centerX = absPos.X + absSize.X * 0.5
-                local centerY = absPos.Y + absSize.Y * 0.5
-                local tl = cam:ViewportPointToRay(absPos.X, absPos.Y)
-                local br = cam:ViewportPointToRay(absPos.X + absSize.X, absPos.Y + absSize.Y)
-                local ct = cam:ViewportPointToRay(centerX, centerY)
-
-                local pTL = tl.Origin + tl.Direction * depth
-                local pBR = br.Origin + br.Direction * depth
-                local pC = ct.Origin + ct.Direction * depth
-
-                local rightVec = cam.CFrame.RightVector
-                local upVec = cam.CFrame.UpVector
-                local diff = pBR - pTL
-                local w = math.abs(diff:Dot(rightVec))
-                local h = math.abs(diff:Dot(upVec))
-
-                refractionPart.Size = Vector3.new(math.max(0.1, w), math.max(0.1, h), 0.04)
-                refractionPart.CFrame = CFrame.fromMatrix(pC, rightVec, upVec)
-            end)
-        end
-    end
-
+    -- ============================================================
+    -- SURFACE STYLING & CREATION
+    -- ============================================================
     function Glass._applySurfaceStyle(record)
         local frame = record.frame
         if not frame or not frame.Parent then
@@ -1088,19 +1431,14 @@ __modules["Glass"] = function()
         local pal = Theme.GetPalette()
         local role = record.role or "Card"
 
-        -- Resolve fill color
         local fillColor = record.customColor
         if not fillColor then
-            if role == "Sidebar" then
+            if role == "Sidebar" or role == "Popover" then
                 fillColor = pal.SidebarBg
-            elseif role == "Window" then
-                fillColor = pal.CanvasBg
             elseif role == "Control" or role == "Pill" then
-                fillColor = pal.Mode == "Light" and pal.PillBg or pal.CardBg
+                fillColor = pal.Mode == "Light" and pal.PillBg or pal.PillBg
             elseif role == "Lens" then
-                fillColor = pal.Mode == "Light" and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(210, 224, 245)
-            elseif role == "Popover" then
-                fillColor = pal.SidebarBg
+                fillColor = pal.Mode == "Light" and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(220, 232, 252)
             else
                 fillColor = pal.CardBg
             end
@@ -1113,13 +1451,29 @@ __modules["Glass"] = function()
             frame.BackgroundTransparency = Theme.GetSurfaceTransparency(role)
         end
 
-        -- Corner radius sync (unless pill or fixed radius)
+        -- Subtle vertical glass depth gradient on main frosted panels
+        if record.bodyGrad and not record.customColor then
+            if role == "Sidebar" or role == "Popover" then
+                record.bodyGrad.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0, pal.SidebarGradTop),
+                    ColorSequenceKeypoint.new(0.45, pal.SidebarBg),
+                    ColorSequenceKeypoint.new(1, pal.SidebarGradBot),
+                })
+            else
+                record.bodyGrad.Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0, pal.CardGradTop),
+                    ColorSequenceKeypoint.new(0.5, pal.CardBg),
+                    ColorSequenceKeypoint.new(1, pal.CardGradBot),
+                })
+            end
+        end
+
         if record.corner and not record.pill and not record.fixedRadius then
-            local r = (role == "Sidebar" or role == "Window") and Theme.State.CornerRadius or Theme.State.CardRadius
+            local r = (role == "Sidebar" or role == "Popover") and Theme.State.CornerRadius or Theme.State.CardRadius
             record.corner.CornerRadius = UDim.new(0, r)
         end
 
-        -- Specular rim light & chromatic dispersion
+        -- Delicate specular bevel rim
         if record.stroke and record.rimGrad then
             local colorSeq, transSeq = Theme.GetRimSequence()
             record.stroke.Thickness = record.strokeThickness or Theme.State.RimThickness
@@ -1127,27 +1481,30 @@ __modules["Glass"] = function()
             record.rimGrad.Transparency = transSeq
         end
 
-        -- Inner sheen highlight
+        -- Inner specular sheen
         if record.sheenGrad then
             record.sheenGrad.Color = ColorSequence.new(pal.SheenColor)
             record.sheenGrad.Transparency = Theme.GetSheenSequence()
         end
 
-        -- Top inner caustic edge line
+        -- Frosted micro-grain noise
+        if record.noise then
+            local nAlpha = Theme.State.ReducedTransparency and 1 or (1 - math.clamp(Theme.State.NoiseOpacity, 0, 0.25))
+            record.noise.ImageTransparency = nAlpha
+        end
+
+        -- Top inner caustic light line
         if record.topEdge then
             local sheen = math.clamp(Theme.State.SheenIntensity, 0, 1)
             record.topEdge.BackgroundColor3 = pal.RimLight
-            record.topEdge.BackgroundTransparency = 1 - (sheen * (pal.Mode == "Light" and 0.65 or 0.34))
+            record.topEdge.BackgroundTransparency = 1 - (sheen * (pal.Mode == "Light" and 0.70 or 0.36))
         end
 
-        -- Colored ambient drop shadow
+        -- Feathered 9-slice soft shadow (NO ugly rectangle!)
         if record.shadow then
-            local tintShadow = pal.ShadowColor:Lerp(Theme.State.Accent, 0.08 * Theme.State.Dispersion)
-            record.shadow.BackgroundColor3 = tintShadow
-            record.shadow.BackgroundTransparency = 1 - math.clamp(Theme.State.ShadowAlpha * 0.42, 0.06, 0.48)
-            if record.shadowCorner and record.corner then
-                record.shadowCorner.CornerRadius = record.corner.CornerRadius
-            end
+            local tintShadow = pal.ShadowColor:Lerp(Theme.State.Accent, 0.06 * Theme.State.Dispersion)
+            record.shadow.ImageColor3 = tintShadow
+            record.shadow.ImageTransparency = 1 - math.clamp(Theme.State.ShadowAlpha * 0.72, 0.14, 0.62)
         end
 
         return true
@@ -1186,28 +1543,9 @@ __modules["Glass"] = function()
         end
     end
 
-    --[[
-        Creates a Liquid Glass Frame surface.
-        opts = {
-            Name = "GlassCard",
-            Parent = parent,
-            Role = "Sidebar" | "Window" | "Card" | "Control" | "Pill" | "Lens" | "Popover",
-            Size = UDim2,
-            Position = UDim2,
-            AnchorPoint = Vector2,
-            Pill = boolean,
-            Radius = number (optional fixed radius),
-            Shadow = boolean,
-            Sheen = boolean (default true),
-            ZIndex = number,
-            CustomColor = Color3,
-            TransparencyOverride = number,
-            StrokeThickness = number,
-            ClipsDescendants = boolean,
-        }
-    ]]
     function Glass.CreateSurface(opts)
         opts = opts or {}
+        local role = opts.Role or "Card"
 
         local frame = Instance.new("Frame")
         frame.Name = opts.Name or "GlassSurface"
@@ -1216,15 +1554,9 @@ __modules["Glass"] = function()
         frame.Position = opts.Position or UDim2.fromOffset(0, 0)
         frame.AnchorPoint = opts.AnchorPoint or Vector2.new(0, 0)
         frame.ClipsDescendants = opts.ClipsDescendants == true
-        if opts.ZIndex then
-            frame.ZIndex = opts.ZIndex
-        end
-        if opts.LayoutOrder then
-            frame.LayoutOrder = opts.LayoutOrder
-        end
-        if opts.AutomaticSize then
-            frame.AutomaticSize = opts.AutomaticSize
-        end
+        if opts.ZIndex then frame.ZIndex = opts.ZIndex end
+        if opts.LayoutOrder then frame.LayoutOrder = opts.LayoutOrder end
+        if opts.AutomaticSize then frame.AutomaticSize = opts.AutomaticSize end
         frame.Parent = opts.Parent
 
         local corner = Instance.new("UICorner")
@@ -1233,12 +1565,19 @@ __modules["Glass"] = function()
         elseif opts.Radius then
             corner.CornerRadius = UDim.new(0, opts.Radius)
         else
-            local role = opts.Role or "Card"
-            corner.CornerRadius = UDim.new(0, (role == "Sidebar" or role == "Window") and Theme.State.CornerRadius or Theme.State.CardRadius)
+            corner.CornerRadius = UDim.new(0, (role == "Sidebar" or role == "Popover") and Theme.State.CornerRadius or Theme.State.CardRadius)
         end
         corner.Parent = frame
 
-        -- Specular Bevel Rim Light
+        -- Subtle vertical glass depth gradient
+        local bodyGrad = nil
+        if not opts.CustomColor and (role == "Sidebar" or role == "Card" or role == "Popover") then
+            bodyGrad = Instance.new("UIGradient")
+            bodyGrad.Rotation = 90
+            bodyGrad.Parent = frame
+        end
+
+        -- Delicate 1px Specular Bevel Rim Light
         local stroke = Instance.new("UIStroke")
         stroke.Name = "GlassRim"
         stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -1251,9 +1590,11 @@ __modules["Glass"] = function()
         rimGrad.Rotation = 135
         rimGrad.Parent = stroke
 
-        -- Inner Specular Sheen Overlay
+        -- Inner Specular Sheen + Frosted Micro-Grain Noise
         local sheenGrad = nil
         local topEdge = nil
+        local noise = nil
+
         if opts.Sheen ~= false then
             local sheenLayer = Instance.new("Frame")
             sheenLayer.Name = "_GlassSheen"
@@ -1269,23 +1610,45 @@ __modules["Glass"] = function()
             sheenCorner.CornerRadius = corner.CornerRadius
             sheenCorner.Parent = sheenLayer
 
-            -- Keep sheen corner synced when radius changes
-            corner:GetPropertyChangedSignal("CornerRadius"):Connect(function()
-                sheenCorner.CornerRadius = corner.CornerRadius
-            end)
-
             sheenGrad = Instance.new("UIGradient")
             sheenGrad.Name = "SheenGradient"
             sheenGrad.Rotation = 128
             sheenGrad.Parent = sheenLayer
 
-            -- Subtle top caustic specular highlight
-            if opts.Role == "Sidebar" or opts.Role == "Window" or opts.Role == "Lens" or opts.Role == "Popover" then
+            -- Frosted grain texture on major panels
+            if role == "Sidebar" or role == "Card" or role == "Popover" then
+                noise = Instance.new("ImageLabel")
+                noise.Name = "_FrostedNoise"
+                noise.BackgroundTransparency = 1
+                noise.Size = UDim2.fromScale(1, 1)
+                noise.Image = NOISE_ASSET
+                noise.ScaleType = Enum.ScaleType.Tile
+                noise.TileSize = UDim2.fromOffset(128, 128)
+                noise.ImageTransparency = 0.94
+                noise.Active = false
+                noise.ZIndex = frame.ZIndex
+                noise.Parent = frame
+
+                local nCorner = Instance.new("UICorner")
+                nCorner.CornerRadius = corner.CornerRadius
+                nCorner.Parent = noise
+
+                corner:GetPropertyChangedSignal("CornerRadius"):Connect(function()
+                    sheenCorner.CornerRadius = corner.CornerRadius
+                    nCorner.CornerRadius = corner.CornerRadius
+                end)
+            else
+                corner:GetPropertyChangedSignal("CornerRadius"):Connect(function()
+                    sheenCorner.CornerRadius = corner.CornerRadius
+                end)
+            end
+
+            if role == "Sidebar" or role == "Card" or role == "Lens" or role == "Popover" then
                 topEdge = Instance.new("Frame")
                 topEdge.Name = "_TopCaustic"
                 topEdge.AnchorPoint = Vector2.new(0.5, 0)
                 topEdge.Position = UDim2.new(0.5, 0, 0, 1)
-                topEdge.Size = UDim2.new(0.76, 0, 0, 1)
+                topEdge.Size = UDim2.new(0.72, 0, 0, 1)
                 topEdge.BorderSizePixel = 0
                 topEdge.Active = false
                 topEdge.ZIndex = frame.ZIndex + 1
@@ -1294,67 +1657,85 @@ __modules["Glass"] = function()
                 local edgeGrad = Instance.new("UIGradient")
                 edgeGrad.Transparency = NumberSequence.new({
                     NumberSequenceKeypoint.new(0, 1),
-                    NumberSequenceKeypoint.new(0.25, 0.25),
+                    NumberSequenceKeypoint.new(0.25, 0.28),
                     NumberSequenceKeypoint.new(0.5, 0),
-                    NumberSequenceKeypoint.new(0.75, 0.25),
+                    NumberSequenceKeypoint.new(0.75, 0.28),
                     NumberSequenceKeypoint.new(1, 1),
                 })
                 edgeGrad.Parent = topEdge
             end
         end
 
-        -- Soft Colored Ambient Shadow (sibling behind frame when requested)
+        -- Real Feathered 9-Slice Soft Drop Shadow (placed INSIDE frame when ClipsDescendants == false,
+        -- or as synced sibling when ClipsDescendants == true, using smooth feathered ImageLabel!)
         local shadow = nil
-        local shadowCorner = nil
-        if opts.Shadow and opts.Parent then
-            shadow = Instance.new("Frame")
-            shadow.Name = (opts.Name or "Glass") .. "_Shadow"
-            shadow.AnchorPoint = frame.AnchorPoint
-            shadow.Position = UDim2.new(
-                frame.Position.X.Scale, frame.Position.X.Offset,
-                frame.Position.Y.Scale, frame.Position.Y.Offset + 8
-            )
-            shadow.Size = UDim2.new(
-                frame.Size.X.Scale, frame.Size.X.Offset + 12,
-                frame.Size.Y.Scale, frame.Size.Y.Offset + 10
-            )
-            shadow.BorderSizePixel = 0
-            shadow.ZIndex = math.max(0, frame.ZIndex - 1)
+        if opts.Shadow then
+            shadow = Instance.new("ImageLabel")
+            shadow.Name = "_SoftShadow"
+            shadow.BackgroundTransparency = 1
+            shadow.Image = SHADOW_ASSET
+            shadow.ScaleType = Enum.ScaleType.Slice
+            shadow.SliceCenter = Rect.new(99, 99, 99, 99)
+            shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+            shadow.ImageTransparency = 0.60
             shadow.Active = false
-            shadow.Parent = opts.Parent
 
-            shadowCorner = Instance.new("UICorner")
-            shadowCorner.CornerRadius = corner.CornerRadius
-            shadowCorner.Parent = shadow
-
-            local syncShadow = function()
-                if not shadow or not shadow.Parent then return end
-                shadow.Visible = frame.Visible
+            if not frame.ClipsDescendants then
+                shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+                shadow.Position = UDim2.new(0.5, 0, 0.5, 4)
+                shadow.Size = UDim2.new(1, 74, 1, 74)
+                shadow.ZIndex = math.max(0, frame.ZIndex - 1)
+                shadow.Parent = frame
+            elseif opts.Parent then
                 shadow.AnchorPoint = frame.AnchorPoint
                 shadow.Position = UDim2.new(
                     frame.Position.X.Scale, frame.Position.X.Offset,
-                    frame.Position.Y.Scale, frame.Position.Y.Offset + 8
+                    frame.Position.Y.Scale, frame.Position.Y.Offset + 4
                 )
                 shadow.Size = UDim2.new(
-                    frame.Size.X.Scale, frame.Size.X.Offset + 10,
-                    frame.Size.Y.Scale, frame.Size.Y.Offset + 10
+                    frame.Size.X.Scale, frame.Size.X.Offset + 74,
+                    frame.Size.Y.Scale, frame.Size.Y.Offset + 74
                 )
+                shadow.ZIndex = math.max(0, frame.ZIndex - 1)
+                shadow.Parent = opts.Parent
+
+                local syncShadow = function()
+                    if not shadow or not shadow.Parent then return end
+                    shadow.Visible = frame.Visible
+                    shadow.AnchorPoint = frame.AnchorPoint
+                    shadow.Position = UDim2.new(
+                        frame.Position.X.Scale, frame.Position.X.Offset,
+                        frame.Position.Y.Scale, frame.Position.Y.Offset + 4
+                    )
+                    shadow.Size = UDim2.new(
+                        frame.Size.X.Scale, frame.Size.X.Offset + 74,
+                        frame.Size.Y.Scale, frame.Size.Y.Offset + 74
+                    )
+                end
+                frame:GetPropertyChangedSignal("Position"):Connect(syncShadow)
+                frame:GetPropertyChangedSignal("Size"):Connect(syncShadow)
+                frame:GetPropertyChangedSignal("Visible"):Connect(syncShadow)
             end
-            frame:GetPropertyChangedSignal("Position"):Connect(syncShadow)
-            frame:GetPropertyChangedSignal("Size"):Connect(syncShadow)
-            frame:GetPropertyChangedSignal("Visible"):Connect(syncShadow)
+        end
+
+        -- Attach real per-panel Acrylic 3D Glass blur when requested (Sidebar, Cards, Popovers, Lens)
+        local acrylicBinder = nil
+        if opts.Acrylic then
+            acrylicBinder = Glass.AttachAcrylicBlur(frame, opts.AcrylicDistance)
         end
 
         local record = {
             frame = frame,
             corner = corner,
+            bodyGrad = bodyGrad,
             stroke = stroke,
             rimGrad = rimGrad,
             sheenGrad = sheenGrad,
+            noise = noise,
             topEdge = topEdge,
             shadow = shadow,
-            shadowCorner = shadowCorner,
-            role = opts.Role or "Card",
+            acrylic = acrylicBinder,
+            role = role,
             pill = opts.Pill == true,
             fixedRadius = opts.Radius ~= nil,
             customColor = opts.CustomColor,
@@ -1371,7 +1752,7 @@ __modules["Glass"] = function()
                 surfaces[record] = nil
                 surfaceCount = math.max(0, surfaceCount - 1)
             end
-            if shadow and shadow.Parent then
+            if shadow and shadow.Parent and shadow.Parent ~= frame then
                 shadow:Destroy()
             end
         end)
@@ -1388,21 +1769,38 @@ __modules["Glass"] = function()
             parallaxConn:Disconnect()
             parallaxConn = nil
         end
-        if refractionConn then
-            refractionConn:Disconnect()
-            refractionConn = nil
+        for _, c in ipairs(camConns) do
+            pcall(function() c:Disconnect() end)
         end
-        if refractionPart then
-            pcall(function() refractionPart:Destroy() end)
-            refractionPart = nil
+        table.clear(camConns)
+
+        for binder in pairs(acrylicBinders) do
+            binder:Destroy()
         end
-        if blurSpring then
-            blurSpring:Destroy()
-            blurSpring = nil
+        table.clear(acrylicBinders)
+
+        if dofEffect then
+            pcall(function() dofEffect:Destroy() end)
+            dofEffect = nil
         end
-        if blurEffect then
-            pcall(function() blurEffect:Destroy() end)
-            blurEffect = nil
+        for eff, wasEnabled in pairs(savedDofs) do
+            if eff and eff.Parent then
+                pcall(function() eff.Enabled = wasEnabled end)
+            end
+        end
+        table.clear(savedDofs)
+
+        if blurFolder then
+            pcall(function() blurFolder:Destroy() end)
+            blurFolder = nil
+        end
+        if globalBlurSpring then
+            globalBlurSpring:Destroy()
+            globalBlurSpring = nil
+        end
+        if globalBlurEffect then
+            pcall(function() globalBlurEffect:Destroy() end)
+            globalBlurEffect = nil
         end
         table.clear(surfaces)
         surfaceCount = 0
@@ -1449,6 +1847,8 @@ __modules["Controls"] = function()
             Name = opts.Name or "GlassCard",
             Parent = parent,
             Role = opts.Role or "Card",
+            Acrylic = opts.Acrylic ~= false,
+            Shadow = opts.Shadow ~= false,
             Size = UDim2.new(1, 0, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y,
             LayoutOrder = opts.LayoutOrder,
@@ -1642,11 +2042,7 @@ __modules["Controls"] = function()
                 textLbl.TextColor3 = fg
             end
             if iconObj then
-                if iconObj:IsA("TextLabel") then
-                    iconObj.TextColor3 = fg
-                elseif iconObj:IsA("ImageLabel") then
-                    iconObj.ImageColor3 = fg
-                end
+                Icons.SetColor(iconObj, fg)
             end
         end
 
@@ -1796,8 +2192,7 @@ __modules["Controls"] = function()
             Controls.BindTheme(cell, function(_, pal)
                 if lbl then lbl.TextColor3 = pal.TextPrimary end
                 if ic then
-                    if ic:IsA("TextLabel") then ic.TextColor3 = pal.TextPrimary
-                    elseif ic:IsA("ImageLabel") then ic.ImageColor3 = pal.TextPrimary end
+                    Icons.SetColor(ic, pal.TextPrimary)
                 end
             end)
 
@@ -2586,22 +2981,24 @@ __modules["Inputs"] = function()
         clearBtn.Name = "Clear"
         clearBtn.AnchorPoint = Vector2.new(1, 0.5)
         clearBtn.Position = UDim2.new(1, -10, 0.5, 0)
-        clearBtn.Size = UDim2.fromOffset(20, 20)
+        clearBtn.Size = UDim2.fromOffset(22, 22)
         clearBtn.BackgroundTransparency = 1
-        clearBtn.Font = Enum.Font.GothamBold
-        clearBtn.Text = "✕"
-        clearBtn.TextSize = 11
+        clearBtn.Text = ""
+        clearBtn.AutoButtonColor = false
         clearBtn.Visible = (textBox.Text ~= "")
         clearBtn.ZIndex = box.ZIndex + 3
         clearBtn.Parent = box
 
+        local clearIcon = Icons.Create(clearBtn, "close", 10, Color3.new(1, 1, 1))
+        clearIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+        clearIcon.Position = UDim2.fromScale(0.5, 0.5)
+        clearIcon.ZIndex = clearBtn.ZIndex + 1
+
         Controls.BindTheme(box, function(_, pal)
             textBox.TextColor3 = pal.TextPrimary
             textBox.PlaceholderColor3 = pal.TextMuted
-            clearBtn.TextColor3 = pal.TextMuted
-            if searchIcon:IsA("TextLabel") then
-                searchIcon.TextColor3 = pal.TextMuted
-            end
+            Icons.SetColor(clearIcon, pal.TextMuted)
+            Icons.SetColor(searchIcon, pal.TextMuted)
         end)
 
         textBox.Focused:Connect(function()
@@ -2798,7 +3195,7 @@ __modules["Inputs"] = function()
         Controls.BindTheme(wrap, function(_, pal)
             if titleLbl then titleLbl.TextColor3 = pal.TextSecondary end
             valLbl.TextColor3 = pal.TextPrimary
-            if chev:IsA("TextLabel") then chev.TextColor3 = pal.TextSecondary end
+            Icons.SetColor(chev, pal.TextSecondary)
         end)
 
         local openPopover = nil
@@ -2872,7 +3269,8 @@ __modules["Inputs"] = function()
                 Name = "DropdownPopover",
                 Parent = root,
                 Role = "Popover",
-                Radius = 14,
+                Radius = 16,
+                Acrylic = true,
                 Shadow = true,
                 Position = UDim2.fromOffset(posX, posY),
                 Size = UDim2.fromOffset(menuW, menuH),
@@ -2943,17 +3341,10 @@ __modules["Inputs"] = function()
                 lbl.Parent = itemBtn
 
                 if optVal == selected then
-                    local chk = Instance.new("TextLabel")
-                    chk.BackgroundTransparency = 1
+                    local chk = Icons.Create(itemBtn, "check", 12, Theme.State.Accent)
                     chk.AnchorPoint = Vector2.new(1, 0.5)
                     chk.Position = UDim2.new(1, -10, 0.5, 0)
-                    chk.Size = UDim2.fromOffset(16, 16)
-                    chk.Font = Enum.Font.GothamBold
-                    chk.Text = "✓"
-                    chk.TextColor3 = Theme.State.Accent
-                    chk.TextSize = 13
                     chk.ZIndex = 215
-                    chk.Parent = itemBtn
                 end
 
                 itemBtn.MouseEnter:Connect(function()
@@ -3263,6 +3654,7 @@ __modules["Feedback"] = function()
                 Parent = holder,
                 Role = "Popover",
                 Radius = 18,
+                Acrylic = true,
                 Shadow = true,
                 Size = UDim2.fromScale(1, 1),
                 Position = UDim2.fromOffset(36, 0),
@@ -3383,6 +3775,7 @@ __modules["Feedback"] = function()
             Parent = scrim,
             Role = "Popover",
             Radius = 22,
+            Acrylic = true,
             Shadow = true,
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
@@ -3600,6 +3993,8 @@ __modules["Feedback"] = function()
             Name = "Collapse_" .. tostring(opts.Title or "Section"),
             Parent = parent,
             Role = "Card",
+            Acrylic = true,
+            Shadow = true,
             Size = UDim2.new(1, 0, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y,
             LayoutOrder = opts.LayoutOrder or 0,
@@ -3639,8 +4034,8 @@ __modules["Feedback"] = function()
         chev.BackgroundTransparency = 1
         chev.Size = UDim2.fromOffset(16, 22)
         chev.Font = Enum.Font.GothamBold
-        chev.Text = expanded and "⌄" or "›"
-        chev.TextSize = 15
+        chev.Text = expanded and "v" or ">"
+        chev.TextSize = 13
         chev.ZIndex = headerBtn.ZIndex + 1
         chev.Parent = headerBtn
 
@@ -3678,7 +4073,7 @@ __modules["Feedback"] = function()
         headerBtn.Activated:Connect(function()
             expanded = not expanded
             body.Visible = expanded
-            chev.Text = expanded and "⌄" or "›"
+            chev.Text = expanded and "v" or ">"
         end)
 
         return card, body
@@ -3695,6 +4090,8 @@ __modules["Feedback"] = function()
             Name = "ScriptCard_" .. tostring(opts.Name or "Script"),
             Parent = parent,
             Role = "Card",
+            Acrylic = true,
+            Shadow = true,
             Size = UDim2.new(1, 0, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y,
             LayoutOrder = opts.LayoutOrder or 0,
@@ -3766,13 +4163,17 @@ __modules["Feedback"] = function()
         local starBtn = Instance.new("TextButton")
         starBtn.AnchorPoint = Vector2.new(1, 0.5)
         starBtn.Position = UDim2.new(1, 0, 0.5, 0)
-        starBtn.Size = UDim2.fromOffset(22, 22)
+        starBtn.Size = UDim2.fromOffset(24, 24)
         starBtn.BackgroundTransparency = 1
-        starBtn.Font = Enum.Font.GothamBold
-        starBtn.Text = favorited and "★" or "☆"
-        starBtn.TextSize = 15
+        starBtn.Text = ""
+        starBtn.AutoButtonColor = false
         starBtn.ZIndex = topRow.ZIndex + 2
         starBtn.Parent = topRow
+
+        local starIcon = Icons.Create(starBtn, "spark", 13, favorited and Theme.Accents.Orange or Theme.GetPalette().TextMuted)
+        starIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+        starIcon.Position = UDim2.fromScale(0.5, 0.5)
+        starIcon.ZIndex = starBtn.ZIndex + 1
 
         local descLbl = Instance.new("TextLabel")
         descLbl.BackgroundTransparency = 1
@@ -3825,13 +4226,12 @@ __modules["Feedback"] = function()
             descLbl.TextColor3 = pal.TextSecondary
             tag.BackgroundColor3 = state.Accent
             tag.TextColor3 = state.Accent
-            starBtn.TextColor3 = favorited and Theme.Accents.Orange or pal.TextMuted
+            Icons.SetColor(starIcon, favorited and Theme.Accents.Orange or pal.TextMuted)
         end)
 
         starBtn.Activated:Connect(function()
             favorited = not favorited
-            starBtn.Text = favorited and "★" or "☆"
-            starBtn.TextColor3 = favorited and Theme.Accents.Orange or Theme.GetPalette().TextMuted
+            Icons.SetColor(starIcon, favorited and Theme.Accents.Orange or Theme.GetPalette().TextMuted)
             if opts.OnFavorite then
                 task.spawn(opts.OnFavorite, favorited)
             end
@@ -4111,7 +4511,8 @@ __modules["Window"] = function()
         rootFrame.Name = "HubRoot"
         rootFrame.BackgroundTransparency = 1
         rootFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-        rootFrame.Position = UDim2.fromScale(0.5, 0.5)
+        -- Center inside the safe area BELOW Roblox's 54px TopBar so top buttons NEVER overlap!
+        rootFrame.Position = UDim2.new(0.5, 0, 0.5, 24)
         rootFrame.Size = UDim2.fromOffset(desktopW, desktopH)
         rootFrame.ZIndex = 2
         rootFrame.Parent = screenGui
@@ -4152,6 +4553,7 @@ __modules["Window"] = function()
             Name = "GlassSidebar",
             Parent = rootFrame,
             Role = "Sidebar",
+            Acrylic = true,
             Shadow = true,
             Position = UDim2.fromOffset(0, 0),
             Size = UDim2.new(0, sidebarW, 1, 0),
@@ -4197,12 +4599,16 @@ __modules["Window"] = function()
         drawerCloseBtn.Position = UDim2.new(1, -12, 0.5, 0)
         drawerCloseBtn.Size = UDim2.fromOffset(30, 30)
         drawerCloseBtn.BackgroundTransparency = 1
-        drawerCloseBtn.Font = Enum.Font.GothamBold
-        drawerCloseBtn.Text = "✕"
-        drawerCloseBtn.TextSize = 13
+        drawerCloseBtn.Text = ""
+        drawerCloseBtn.AutoButtonColor = false
         drawerCloseBtn.Visible = false
         drawerCloseBtn.ZIndex = 36
         drawerCloseBtn.Parent = sideHeader
+
+        local drawerCloseIcon = Icons.Create(drawerCloseBtn, "close", 13, Color3.new(1, 1, 1))
+        drawerCloseIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+        drawerCloseIcon.Position = UDim2.fromScale(0.5, 0.5)
+        drawerCloseIcon.ZIndex = 37
 
         makeDraggable(sideHeader, rootFrame, true)
 
@@ -4345,27 +4751,25 @@ __modules["Window"] = function()
         })
 
         -- ============================================================
-        -- RIGHT FLOATING GLASS CONTENT CANVAS
+        -- RIGHT OPEN CANVAS (EXACT rust-glass layout — NO outer wireframe box!
+        -- Floating glass cards sit directly over the live 3D Roblox world!)
         -- ============================================================
         local contentX = sidebarW + paneGap
-        local canvas = Glass.CreateSurface({
-            Name = "GlassCanvas",
-            Parent = rootFrame,
-            Role = "Window",
-            Shadow = true,
-            Position = UDim2.fromOffset(contentX, 0),
-            Size = UDim2.new(1, -contentX, 1, 0),
-            ClipsDescendants = true,
-            ZIndex = 4,
-        })
-
-        Glass.SetRefractionTarget(canvas)
+        local canvas = Instance.new("Frame")
+        canvas.Name = "OpenCanvas"
+        canvas.BackgroundTransparency = 1
+        canvas.BorderSizePixel = 0
+        canvas.Position = UDim2.fromOffset(contentX, 0)
+        canvas.Size = UDim2.new(1, -contentX, 1, 0)
+        canvas.ClipsDescendants = false
+        canvas.ZIndex = 4
+        canvas.Parent = rootFrame
 
         local topBar = Instance.new("Frame")
         topBar.Name = "CanvasHeader"
         topBar.BackgroundTransparency = 1
         topBar.Active = true
-        topBar.Size = UDim2.new(1, 0, 0, 56)
+        topBar.Size = UDim2.new(1, 0, 0, 48)
         topBar.ZIndex = 8
         topBar.Parent = canvas
 
@@ -4375,43 +4779,50 @@ __modules["Window"] = function()
         local menuCircle = Glass.CreateSurface({
             Name = "DrawerMenuBtn",
             Parent = topBar,
-            Role = "Control",
+            Role = "Popover",
             Pill = true,
+            Acrylic = true,
+            Shadow = true,
             AnchorPoint = Vector2.new(0, 0.5),
-            Position = UDim2.new(0, 14, 0.5, 0),
-            Size = UDim2.fromOffset(34, 34),
+            Position = UDim2.new(0, 4, 0.5, 0),
+            Size = UDim2.fromOffset(36, 36),
             ZIndex = 10,
         })
         menuCircle.Visible = false
 
+        local menuIcon = Icons.Create(menuCircle, "menu", 15, Color3.new(1, 1, 1))
+        menuIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+        menuIcon.Position = UDim2.fromScale(0.5, 0.5)
+        menuIcon.ZIndex = 12
+
         local menuBtn = Instance.new("TextButton")
         menuBtn.BackgroundTransparency = 1
         menuBtn.Size = UDim2.fromScale(1, 1)
-        menuBtn.Font = Enum.Font.GothamBold
-        menuBtn.Text = "≡"
-        menuBtn.TextSize = 18
+        menuBtn.Text = ""
         menuBtn.AutoButtonColor = false
-        menuBtn.ZIndex = 12
+        menuBtn.ZIndex = 13
         menuBtn.Parent = menuCircle
 
         local pageTitleLbl = Instance.new("TextLabel")
         pageTitleLbl.Name = "PageTitle"
         pageTitleLbl.BackgroundTransparency = 1
-        pageTitleLbl.Position = UDim2.fromOffset(22, 12)
-        pageTitleLbl.Size = UDim2.new(1, -124, 0, 32)
+        pageTitleLbl.Position = UDim2.fromOffset(8, 6)
+        pageTitleLbl.Size = UDim2.new(1, -110, 0, 34)
         pageTitleLbl.Font = Enum.Font.GothamBold
         pageTitleLbl.Text = titleText
-        pageTitleLbl.TextSize = 21
+        pageTitleLbl.TextSize = 24
+        pageTitleLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+        pageTitleLbl.TextStrokeTransparency = 0.68
         pageTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
         pageTitleLbl.TextTruncate = Enum.TextTruncate.AtEnd
         pageTitleLbl.ZIndex = 9
         pageTitleLbl.Parent = topBar
 
-        -- Window control circles (34x34 touch-friendly targets)
+        -- Floating Liquid Glass window control circles (pure vector icons, 34x34 touch targets)
         local winBtns = Instance.new("Frame")
         winBtns.BackgroundTransparency = 1
         winBtns.AnchorPoint = Vector2.new(1, 0.5)
-        winBtns.Position = UDim2.new(1, -14, 0.5, 0)
+        winBtns.Position = UDim2.new(1, -4, 0.5, 0)
         winBtns.Size = UDim2.fromOffset(78, 34)
         winBtns.ZIndex = 9
         winBtns.Parent = topBar
@@ -4427,23 +4838,28 @@ __modules["Window"] = function()
             local circle = Glass.CreateSurface({
                 Name = "WinBtn_" .. iconName,
                 Parent = winBtns,
-                Role = "Control",
+                Role = "Popover",
                 Pill = true,
+                Acrylic = true,
+                Shadow = true,
                 Size = UDim2.fromOffset(34, 34),
                 ZIndex = 10,
             })
+            local ic = Icons.Create(circle, iconName, 13, Color3.new(1, 1, 1))
+            ic.AnchorPoint = Vector2.new(0.5, 0.5)
+            ic.Position = UDim2.fromScale(0.5, 0.5)
+            ic.ZIndex = 12
+
             local btn = Instance.new("TextButton")
             btn.BackgroundTransparency = 1
             btn.Size = UDim2.fromScale(1, 1)
-            btn.Font = Enum.Font.GothamBold
-            btn.Text = Icons.Glyphs[iconName] or iconName
-            btn.TextSize = 13
+            btn.Text = ""
             btn.AutoButtonColor = false
-            btn.ZIndex = 12
+            btn.ZIndex = 13
             btn.Parent = circle
 
             Controls.BindTheme(circle, function(_, pal)
-                btn.TextColor3 = pal.TextPrimary
+                Icons.SetColor(ic, pal.TextPrimary)
             end)
 
             btn.Activated:Connect(onClick)
@@ -4454,12 +4870,12 @@ __modules["Window"] = function()
         local pagesHolder = Instance.new("Frame")
         pagesHolder.Name = "Pages"
         pagesHolder.BackgroundTransparency = 1
-        pagesHolder.Position = UDim2.fromOffset(0, 56)
-        pagesHolder.Size = UDim2.new(1, 0, 1, -56)
+        pagesHolder.Position = UDim2.fromOffset(0, 50)
+        pagesHolder.Size = UDim2.new(1, 0, 1, -50)
         pagesHolder.ZIndex = 6
         pagesHolder.Parent = canvas
 
-        -- WindUI-style bottom-right resize handle (desktop / tablet)
+        -- WindUI-style bottom-right resize handle (desktop / tablet, pure ASCII/vector)
         local resizeGrip = Instance.new("TextButton")
         resizeGrip.Name = "ResizeGrip"
         resizeGrip.AnchorPoint = Vector2.new(1, 1)
@@ -4468,8 +4884,8 @@ __modules["Window"] = function()
         resizeGrip.BackgroundTransparency = 1
         resizeGrip.AutoButtonColor = false
         resizeGrip.Font = Enum.Font.GothamBold
-        resizeGrip.Text = "◢"
-        resizeGrip.TextSize = 11
+        resizeGrip.Text = "//"
+        resizeGrip.TextSize = 10
         resizeGrip.TextTransparency = 0.55
         resizeGrip.ZIndex = 16
         resizeGrip.Parent = canvas
@@ -4483,9 +4899,10 @@ __modules["Window"] = function()
             Parent = screenGui,
             Role = "Popover",
             Pill = true,
+            Acrylic = true,
             Shadow = true,
             AnchorPoint = Vector2.new(0.5, 0),
-            Position = UDim2.new(0.5, 0, 0, 52),
+            Position = UDim2.new(0.5, 0, 0, 56),
             Size = UDim2.fromOffset(178, 42),
             ZIndex = 160,
         })
@@ -4609,16 +5026,21 @@ __modules["Window"] = function()
 
         local function applyResponsiveLayout()
             local vp = Services.GetViewportSize()
-            local narrow = vp.X < 700
-            local shortLandscape = vp.Y < 460
+            local narrow = vp.X < 680
+            local shortLandscape = vp.Y < 480
+            -- Always keep hub safely BELOW Roblox's TopBar (~56px) so top buttons never overlap!
+            local topSafe = 58
+            local botSafe = 14
+            local availH = math.max(260, vp.Y - topSafe - botSafe)
+            local centerOffsetY = math.floor((topSafe - botSafe) * 0.5)
 
             isDrawerMode = narrow
 
             if narrow then
-                -- Mobile Portrait / Compact Drawer Mode: crisp 1:1 readable UI, no tiny shrinking!
-                local targetW = math.clamp(vp.X - 20, 300, 620)
-                local targetH = math.clamp(vp.Y - 76, 300, 560)
+                local targetW = math.clamp(vp.X - 24, 300, 620)
+                local targetH = math.clamp(availH, 280, 560)
                 rootFrame.Size = UDim2.fromOffset(targetW, targetH)
+                rootFrame.Position = UDim2.new(0.5, 0, 0.5, centerOffsetY)
                 responsiveFactor = 1.0
 
                 canvas.Position = UDim2.fromOffset(0, 0)
@@ -4626,9 +5048,9 @@ __modules["Window"] = function()
                 menuCircle.Visible = true
                 drawerCloseBtn.Visible = true
                 resizeGrip.Visible = false
-                pageTitleLbl.Position = UDim2.fromOffset(58, 12)
-                pageTitleLbl.Size = UDim2.new(1, -156, 0, 32)
-                pageTitleLbl.TextSize = 18
+                pageTitleLbl.Position = UDim2.fromOffset(50, 6)
+                pageTitleLbl.Size = UDim2.new(1, -142, 0, 34)
+                pageTitleLbl.TextSize = 20
 
                 sidebar.Size = UDim2.new(0, math.min(232, targetW - 44), 1, 0)
                 if not drawerOpen then
@@ -4641,23 +5063,22 @@ __modules["Window"] = function()
                     drawerScrim.Visible = true
                 end
             else
-                -- Desktop / Tablet / Phone Landscape Two-Pane Mode (rust-glass signature!)
                 drawerOpen = false
                 drawerScrim.Visible = false
                 menuCircle.Visible = false
                 drawerCloseBtn.Visible = false
                 resizeGrip.Visible = not Services.IsMobile()
-                pageTitleLbl.Position = UDim2.fromOffset(22, 12)
-                pageTitleLbl.Size = UDim2.new(1, -124, 0, 32)
-                pageTitleLbl.TextSize = shortLandscape and 19 or 21
+                pageTitleLbl.Position = UDim2.fromOffset(8, 6)
+                pageTitleLbl.Size = UDim2.new(1, -104, 0, 34)
+                pageTitleLbl.TextSize = shortLandscape and 20 or 24
 
-                local curSideW = shortLandscape and 192 or sidebarW
-                local targetW = math.clamp(math.min(desktopW, vp.X - 24), 560, 1100)
-                local targetH = math.clamp(math.min(desktopH, vp.Y - 26), 310, 760)
+                local curSideW = shortLandscape and 190 or sidebarW
+                local targetW = math.clamp(math.min(desktopW, vp.X - 32), 540, 1100)
+                local targetH = math.clamp(math.min(desktopH, availH), 265, 760)
                 rootFrame.Size = UDim2.fromOffset(targetW, targetH)
+                rootFrame.Position = UDim2.new(0.5, 0, 0.5, centerOffsetY)
 
-                -- Keep text crisp on phone landscape instead of overly shrinking UIScale
-                responsiveFactor = shortLandscape and 0.96 or 1.0
+                responsiveFactor = 1.0
 
                 sidebar.Visible = true
                 sidebar.Position = UDim2.fromOffset(0, 0)
@@ -4671,6 +5092,7 @@ __modules["Window"] = function()
             if rootScale and rootScale.Parent then
                 rootScale.Scale = responsiveFactor * Theme.State.UIScale * math.max(0.01, openScaleVal)
             end
+            task.defer(Glass.RefreshAcrylic)
         end
 
         -- Desktop resize grip drag
@@ -4862,22 +5284,21 @@ __modules["Window"] = function()
             brandLbl.TextColor3 = pal.TextPrimary
             subBrandLbl.TextColor3 = pal.TextMuted
             appLabel.TextColor3 = pal.TextSecondary
-            pageTitleLbl.TextColor3 = pal.TextPrimary
-            menuBtn.TextColor3 = pal.TextPrimary
-            drawerCloseBtn.TextColor3 = pal.TextSecondary
+            pageTitleLbl.TextColor3 = pal.Mode == "Light" and pal.TextPrimary or Color3.fromRGB(255, 255, 255)
+            pageTitleLbl.TextStrokeTransparency = pal.Mode == "Light" and 0.92 or 0.65
+            Icons.SetColor(menuIcon, pal.TextPrimary)
+            Icons.SetColor(drawerCloseIcon, pal.TextSecondary)
             resizeGrip.TextColor3 = pal.TextMuted
             miniLabel.TextColor3 = pal.TextPrimary
             drawerScrimCorner.CornerRadius = UDim.new(0, state.CornerRadius)
-            if miniIcon:IsA("TextLabel") then
-                miniIcon.TextColor3 = state.Accent
-            end
+            Icons.SetColor(miniIcon, state.Accent)
 
             if pal.Mode == "Light" then
                 navPill.BackgroundColor3 = Color3.fromRGB(205, 198, 212)
                 navPill.BackgroundTransparency = 0.42
             else
                 navPill.BackgroundColor3 = pal.PillActiveBg
-                navPill.BackgroundTransparency = 0.52
+                navPill.BackgroundTransparency = 0.60
             end
 
             footerTintSlider:Set(math.floor(state.GlassTint * 100 + 0.5), true)
@@ -4891,11 +5312,7 @@ __modules["Window"] = function()
             for _, t in ipairs(tabs) do
                 local isAct = (t == activeTab)
                 t.Label.TextColor3 = isAct and pal.TextPrimary or pal.TextSecondary
-                if t.Icon:IsA("TextLabel") then
-                    t.Icon.TextColor3 = isAct and state.Accent or pal.TextPrimary
-                elseif t.Icon:IsA("ImageLabel") then
-                    t.Icon.ImageColor3 = isAct and state.Accent or pal.TextPrimary
-                end
+                Icons.SetColor(t.Icon, isAct and state.Accent or pal.TextPrimary)
             end
         end)
 
@@ -4921,16 +5338,13 @@ __modules["Window"] = function()
                 t.Page.Visible = isAct
                 t.Label.TextColor3 = isAct and pal.TextPrimary or pal.TextSecondary
                 t.Label.Font = isAct and Enum.Font.GothamBold or Enum.Font.GothamMedium
-                if t.Icon:IsA("TextLabel") then
-                    t.Icon.TextColor3 = isAct and state.Accent or pal.TextPrimary
-                elseif t.Icon:IsA("ImageLabel") then
-                    t.Icon.ImageColor3 = isAct and state.Accent or pal.TextPrimary
-                end
+                Icons.SetColor(t.Icon, isAct and state.Accent or pal.TextPrimary)
             end
 
             local targetY = (tabObj.Index - 1) * navRowStep
             navPill.Visible = true
             navPillSpring:SetTarget(targetY)
+            task.defer(Glass.RefreshAcrylic)
 
             if isDrawerMode and drawerOpen then
                 setDrawerOpen(false)
@@ -4983,11 +5397,14 @@ __modules["Window"] = function()
             page.Parent = pagesHolder
 
             local pagePad = Instance.new("UIPadding")
-            pagePad.PaddingTop = UDim.new(0, 4)
-            pagePad.PaddingBottom = UDim.new(0, 22)
-            pagePad.PaddingLeft = UDim.new(0, 16)
-            pagePad.PaddingRight = UDim.new(0, 16)
+            pagePad.PaddingTop = UDim.new(0, 6)
+            pagePad.PaddingBottom = UDim.new(0, 24)
+            pagePad.PaddingLeft = UDim.new(0, 6)
+            pagePad.PaddingRight = UDim.new(0, 10)
             pagePad.Parent = page
+
+            -- Keep per-panel Acrylic 3D glass blur synced as user scrolls cards
+            page:GetPropertyChangedSignal("CanvasPosition"):Connect(Glass.RefreshAcrylic)
 
             local pageLayout = Instance.new("UIListLayout")
             pageLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -5180,6 +5597,7 @@ __modules["Hub"] = function()
             if typeof(savedCfg.Dispersion) == "number" then Theme.State.Dispersion = savedCfg.Dispersion end
             if typeof(savedCfg.BlurAmount) == "number" then Theme.State.BlurAmount = savedCfg.BlurAmount end
             if typeof(savedCfg.BlurEnabled) == "boolean" then Theme.State.BlurEnabled = savedCfg.BlurEnabled end
+            if typeof(savedCfg.AcrylicBlur) == "boolean" then Theme.State.AcrylicBlur = savedCfg.AcrylicBlur end
             if typeof(savedCfg.ReducedTransparency) == "boolean" then Theme.State.ReducedTransparency = savedCfg.ReducedTransparency end
             if typeof(savedCfg.ReducedMotion) == "boolean" then
                 Theme.State.ReducedMotion = savedCfg.ReducedMotion
@@ -5208,6 +5626,7 @@ __modules["Hub"] = function()
                 SheenIntensity = Theme.State.SheenIntensity,
                 Dispersion = Theme.State.Dispersion,
                 BlurEnabled = Theme.State.BlurEnabled,
+                AcrylicBlur = Theme.State.AcrylicBlur,
                 BlurAmount = Theme.State.BlurAmount,
                 ReducedTransparency = Theme.State.ReducedTransparency,
                 ReducedMotion = Theme.State.ReducedMotion,
@@ -5880,10 +6299,12 @@ __modules["Hub"] = function()
             Parent = stageBox,
             Role = "Lens",
             Radius = 26,
+            Acrylic = true,
+            Shadow = true,
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
             Size = UDim2.fromOffset(170, 82),
-            StrokeThickness = 1.6,
+            StrokeThickness = 1.25,
             ZIndex = 10,
         })
 
@@ -5968,7 +6389,7 @@ __modules["Hub"] = function()
         })
 
         local sTint = matCard:AddSlider({
-            Title = "Glass Tint (Clear ↔ Tinted)",
+            Title = "Glass Tint (Clear to Tinted)",
             Min = 0, Max = 100, Step = 1,
             Default = math.floor(Theme.State.GlassTint * 100 + 0.5),
             Suffix = "%",
@@ -6032,21 +6453,21 @@ __modules["Hub"] = function()
             Title = "Optical Effects",
         })
         opticalCard:AddToggle({
-            Title = "Backdrop BlurEffect",
-            Description = "Applies a smooth spring-animated Lighting.BlurEffect while the hub is open.",
+            Title = "Per-Panel Acrylic Glass Blur",
+            Description = "Blurs & refracts ONLY behind glass panels via DepthOfField + Glass mesh (Graphics >= 8).",
+            Icon = "spark",
+            IconColor = Theme.Accents.Purple,
+            Default = Theme.State.AcrylicBlur,
+            Callback = function(on) Theme.Set("AcrylicBlur", on) end,
+        })
+        opticalCard:AddDivider()
+        opticalCard:AddToggle({
+            Title = "Full-Screen Blur Fallback",
+            Description = "Uses Lighting.BlurEffect for frosted depth on low Graphics Quality (1-7).",
             Icon = "drop",
             IconColor = Theme.Accents.Cyan,
             Default = Theme.State.BlurEnabled,
             Callback = function(on) Theme.Set("BlurEnabled", on) end,
-        })
-        opticalCard:AddDivider()
-        opticalCard:AddToggle({
-            Title = "3D Camera Glass Refraction (Experimental)",
-            Description = "Mounts a camera-locked Glass material pane behind the hub (requires Graphics ≥ 8).",
-            Icon = "spark",
-            IconColor = Theme.Accents.Purple,
-            Default = Theme.State.Refraction3D,
-            Callback = function(on) Theme.Set("Refraction3D", on) end,
         })
 
         local telemetryLbl = LabTab:AddLabel("Engine telemetry: initializing...", { Muted = true, TextSize = 11 })
