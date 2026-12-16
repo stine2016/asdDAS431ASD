@@ -447,65 +447,65 @@ __modules["Theme"] = function()
     Theme.Presets = {
         Regular = {
             Name = "Regular",
-            GlassTint = 0.34,       -- Luminous liquid glass (neither opaque nor invisible)
-            RimIntensity = 0.78,    -- Lit top-left -> quiet sides -> soft bottom-right bounce
-            RimThickness = 1.15,    -- Crisp hairline specular bevel
-            SheenIntensity = 0.68,  -- Diagonal glossy sheen + top inner gleam
-            Dispersion = 0.52,      -- Subtle cyan/violet chromatic prism edge
-            NoiseOpacity = 0.04,    -- Anti-banding micro-grain (<= 0.06 per glassmorphism skill)
-            AcrylicBlur = true,     -- Per-panel DepthOfField + Glass mesh (Graphics 8+)
-            BlurEnabled = true,     -- Soft bokeh Lighting.BlurEffect so Mobile (Graphics 1-7) frosts too!
-            BlurAmount = 10,
-            CornerRadius = 24,
-            CardRadius = 20,
-            ShadowAlpha = 0.52,
-            Parallax = 0.65,
+            GlassTint = 0.44,       -- Rich smoked Liquid Glass window
+            RimIntensity = 0.72,    -- Crisp lit top-left -> quiet sides -> soft bottom-right rim
+            RimThickness = 1.1,
+            SheenIntensity = 0.56,  -- Smooth diagonal liquid sheen
+            Dispersion = 0.45,      -- Subtle cyan/violet chromatic prism edge
+            NoiseOpacity = 0.035,   -- Ultra-subtle anti-banding micro-grain
+            AcrylicBlur = false,    -- OFF by default (3D Brick part has sharp rectangular corners!)
+            BlurEnabled = true,     -- Smooth full-viewport GPU Lighting.BlurEffect (works on Mobile + PC!)
+            BlurAmount = 14,
+            CornerRadius = 22,
+            CardRadius = 14,
+            ShadowAlpha = 0.54,
+            Parallax = 0.55,
         },
         Clear = {
             Name = "Clear",
-            GlassTint = 0.12,
-            RimIntensity = 0.92,
-            RimThickness = 1.25,
-            SheenIntensity = 0.84,
-            Dispersion = 0.74,
-            NoiseOpacity = 0.03,
-            AcrylicBlur = true,
+            GlassTint = 0.16,
+            RimIntensity = 0.88,
+            RimThickness = 1.2,
+            SheenIntensity = 0.76,
+            Dispersion = 0.70,
+            NoiseOpacity = 0.025,
+            AcrylicBlur = false,
             BlurEnabled = true,
-            BlurAmount = 7,
-            CornerRadius = 26,
-            CardRadius = 22,
-            ShadowAlpha = 0.38,
-            Parallax = 0.85,
+            BlurAmount = 10,
+            CornerRadius = 24,
+            CardRadius = 15,
+            ShadowAlpha = 0.40,
+            Parallax = 0.80,
         },
         Thick = {
             Name = "Thick",
-            GlassTint = 0.74,
-            RimIntensity = 0.58,
-            RimThickness = 1.05,
-            SheenIntensity = 0.44,
-            Dispersion = 0.30,
-            NoiseOpacity = 0.05,
-            AcrylicBlur = true,
+            GlassTint = 0.76,
+            RimIntensity = 0.52,
+            RimThickness = 1.0,
+            SheenIntensity = 0.36,
+            Dispersion = 0.28,
+            NoiseOpacity = 0.045,
+            AcrylicBlur = false,
             BlurEnabled = true,
-            BlurAmount = 16,
-            CornerRadius = 22,
-            CardRadius = 18,
-            ShadowAlpha = 0.65,
-            Parallax = 0.40,
+            BlurAmount = 20,
+            CornerRadius = 20,
+            CardRadius = 14,
+            ShadowAlpha = 0.66,
+            Parallax = 0.35,
         },
         Lens = {
             Name = "Lens",
-            GlassTint = 0.05,
+            GlassTint = 0.06,
             RimIntensity = 1.00,
-            RimThickness = 1.35,
-            SheenIntensity = 0.94,
-            Dispersion = 0.94,
+            RimThickness = 1.3,
+            SheenIntensity = 0.90,
+            Dispersion = 0.92,
             NoiseOpacity = 0.02,
-            AcrylicBlur = true,
+            AcrylicBlur = false,
             BlurEnabled = true,
-            BlurAmount = 6,
-            CornerRadius = 28,
-            CardRadius = 24,
+            BlurAmount = 8,
+            CornerRadius = 26,
+            CardRadius = 16,
             ShadowAlpha = 0.34,
             Parallax = 1.00,
         },
@@ -548,14 +548,14 @@ __modules["Theme"] = function()
         RimChromaticB     = Color3.fromRGB(204, 165, 255),
         SheenColor        = Color3.fromRGB(255, 255, 255),
         ShadowColor       = Color3.fromRGB(0, 0, 0),
-        -- True glassy translucency range (clear <-> tinted)
-        SidebarTransClear = 0.70,
-        SidebarTransTint  = 0.26,
-        CardTransClear    = 0.68,
-        CardTransTint     = 0.24,
-        ControlTransClear = 0.76,
-        ControlTransTint  = 0.52,
-        PopoverTrans      = 0.26,
+        -- Unified Liquid Glass hierarchy (Window Shell -> Inner Cards -> Recessed Controls)
+        SidebarTransClear = 0.64,
+        SidebarTransTint  = 0.18,
+        CardTransClear    = 0.74,
+        CardTransTint     = 0.42,
+        ControlTransClear = 0.78,
+        ControlTransTint  = 0.54,
+        PopoverTrans      = 0.18,
     }
 
     local LightPalette = {
@@ -581,13 +581,13 @@ __modules["Theme"] = function()
         RimChromaticB     = Color3.fromRGB(235, 198, 255),
         SheenColor        = Color3.fromRGB(255, 255, 255),
         ShadowColor       = Color3.fromRGB(18, 26, 44),
-        SidebarTransClear = 0.52,
-        SidebarTransTint  = 0.14,
-        CardTransClear    = 0.44,
-        CardTransTint     = 0.10,
-        ControlTransClear = 0.56,
-        ControlTransTint  = 0.22,
-        PopoverTrans      = 0.12,
+        SidebarTransClear = 0.48,
+        SidebarTransTint  = 0.12,
+        CardTransClear    = 0.56,
+        CardTransTint     = 0.24,
+        ControlTransClear = 0.62,
+        ControlTransTint  = 0.30,
+        PopoverTrans      = 0.10,
     }
 
     Theme.State = {
@@ -595,19 +595,19 @@ __modules["Theme"] = function()
         ResolvedMode = "Dark",
         Preset = "Regular",
         Accent = Theme.Accents.Blue,
-        GlassTint = 0.34,
-        RimIntensity = 0.78,
-        RimThickness = 1.15,
-        SheenIntensity = 0.68,
-        Dispersion = 0.52,
-        NoiseOpacity = 0.04,
-        AcrylicBlur = true,
-        BlurEnabled = true,       -- Soft creamy Lighting.BlurEffect so mobile (Graphics 1-7) always looks frosted!
-        BlurAmount = 10,
-        CornerRadius = 24,
-        CardRadius = 20,
-        ShadowAlpha = 0.52,
-        Parallax = 0.65,
+        GlassTint = 0.44,
+        RimIntensity = 0.72,
+        RimThickness = 1.1,
+        SheenIntensity = 0.56,
+        Dispersion = 0.45,
+        NoiseOpacity = 0.035,
+        AcrylicBlur = false,      -- OFF by default (avoids sharp 3D Brick rectangle behind rounded corners)
+        BlurEnabled = true,       -- Smooth full-viewport GPU Lighting.BlurEffect (works cleanly on Mobile & PC)
+        BlurAmount = 14,
+        CornerRadius = 22,
+        CardRadius = 14,
+        ShadowAlpha = 0.54,
+        Parallax = 0.55,
         ReducedTransparency = false,
         ReducedMotion = false,
         IncreaseContrast = false,
@@ -1954,12 +1954,12 @@ __modules["Controls"] = function()
             Name = opts.Name or "GlassCard",
             Parent = parent,
             Role = opts.Role or "Card",
-            Acrylic = opts.Acrylic ~= false,
-            Shadow = opts.Shadow ~= false,
+            Acrylic = false,
+            Shadow = opts.Shadow == true,
             Size = UDim2.new(1, 0, 0, 64),
             LayoutOrder = opts.LayoutOrder,
             ClipsDescendants = false,
-            ZIndex = opts.ZIndex or 4,
+            ZIndex = opts.ZIndex or 10,
         })
 
         local content = Instance.new("Frame")
@@ -1967,7 +1967,7 @@ __modules["Controls"] = function()
         content.BackgroundTransparency = 1
         content.Size = UDim2.new(1, 0, 0, 0)
         content.AutomaticSize = Enum.AutomaticSize.Y
-        content.ZIndex = (opts.ZIndex or 4) + 1
+        content.ZIndex = (opts.ZIndex or 10) + 1
         content.Parent = card
 
         Glass.BindAutoHeight(card, content, 44)
@@ -3380,7 +3380,7 @@ __modules["Inputs"] = function()
                 Parent = root,
                 Role = "Popover",
                 Radius = 16,
-                Acrylic = true,
+                Acrylic = false,
                 Shadow = true,
                 Position = UDim2.fromOffset(posX, posY),
                 Size = UDim2.fromOffset(menuW, menuH),
@@ -3764,7 +3764,7 @@ __modules["Feedback"] = function()
                 Parent = holder,
                 Role = "Popover",
                 Radius = 18,
-                Acrylic = true,
+                Acrylic = false,
                 Shadow = true,
                 Size = UDim2.fromScale(1, 1),
                 Position = UDim2.fromOffset(36, 0),
@@ -3885,7 +3885,7 @@ __modules["Feedback"] = function()
             Parent = scrim,
             Role = "Popover",
             Radius = 22,
-            Acrylic = true,
+            Acrylic = false,
             Shadow = true,
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
@@ -4104,11 +4104,11 @@ __modules["Feedback"] = function()
             Name = "Collapse_" .. tostring(opts.Title or "Section"),
             Parent = parent,
             Role = "Card",
-            Acrylic = true,
-            Shadow = true,
+            Acrylic = false,
+            Shadow = false,
             Size = UDim2.new(1, 0, 0, 48),
             LayoutOrder = opts.LayoutOrder or 0,
-            ZIndex = opts.ZIndex or 4,
+            ZIndex = opts.ZIndex or 10,
         })
 
         local inner = Instance.new("Frame")
@@ -4202,11 +4202,11 @@ __modules["Feedback"] = function()
             Name = "ScriptCard_" .. tostring(opts.Name or "Script"),
             Parent = parent,
             Role = "Card",
-            Acrylic = true,
-            Shadow = true,
+            Acrylic = false,
+            Shadow = false,
             Size = UDim2.new(1, 0, 0, 96),
             LayoutOrder = opts.LayoutOrder or 0,
-            ZIndex = opts.ZIndex or 5,
+            ZIndex = opts.ZIndex or 10,
         })
 
         local inner = Instance.new("Frame")
@@ -4365,9 +4365,11 @@ __modules["Feedback"] = function()
 end
 
 __modules["Window"] = function()
-    -- Reconnect Glass Hub :: Floating Liquid Glass Window Shell (Mobile + Desktop First)
-    -- Visual language: MasterKPG/rust-glass (floating two-pane glass + live material footer)
-    -- Roblox & Mobile UX: Inspired by Footagesus/WindUI (adaptive drawer, OpenButton pill, resize grip, safe-area clamping)
+    -- Reconnect Glass Hub :: Unified Liquid Glass Window Shell (Mobile + Desktop First)
+    -- ONE cohesive, connected Liquid Glass window combining:
+    --   - MasterKPG/rust-glass material craft (specular rim bevel, frosted sheen, live material footer)
+    --   - WindUI & macOS/iPadOS hierarchy (integrated titlebar, connected sidebar + hairline divider,
+    --     mobile slide-out drawer on portrait phones, safe-area floating Open Pill, desktop resize grip)
 
     local Window = {}
 
@@ -4404,12 +4406,8 @@ __modules["Window"] = function()
 
         local connChanged = Services.UserInputService.InputChanged:Connect(function(input)
             if not dragging or not dragStart or not startPos then return end
-            local matched = false
-            if activeTouch then
-                matched = (input == activeTouch)
-            else
-                matched = (input.UserInputType == Enum.UserInputType.MouseMovement)
-            end
+            local matched = activeTouch and (input == activeTouch)
+                or (not activeTouch and input.UserInputType == Enum.UserInputType.MouseMovement)
             if not matched then return end
 
             local delta = input.Position - dragStart
@@ -4446,7 +4444,7 @@ __modules["Window"] = function()
         end)
     end
 
-    -- Helper: build a Section / Page builder API attached to any container frame
+    -- Section / Page builder API attached to any container frame
     local function attachBuilders(container, overlayRoot)
         local nextOrder = 1
         local function getOrder(opts)
@@ -4603,10 +4601,10 @@ __modules["Window"] = function()
         local titleText = opts.Title or "Reconnect Hub"
         local subtitleText = opts.Subtitle or "Liquid Glass"
         local toggleKey = opts.ToggleKey or Enum.KeyCode.RightShift
-        local desktopW = opts.Width or 800
-        local desktopH = opts.Height or 520
-        local sidebarW = opts.SidebarWidth or 212
-        local paneGap = 14
+        local desktopW = opts.Width or 780
+        local desktopH = opts.Height or 500
+        local sidebarW = opts.SidebarWidth or 198
+        local headerH = 48
 
         if opts.Preset then
             Theme.ApplyPreset(opts.Preset)
@@ -4624,11 +4622,11 @@ __modules["Window"] = function()
 
         local toastManager = Feedback.CreateToastManager(overlayRoot)
 
+        -- Outer positioner (holds the single unified Liquid Glass Window + soft shadow)
         local rootFrame = Instance.new("Frame")
         rootFrame.Name = "HubRoot"
         rootFrame.BackgroundTransparency = 1
         rootFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-        -- Center inside the safe area BELOW Roblox's 54px TopBar so top buttons NEVER overlap!
         rootFrame.Position = UDim2.new(0.5, 0, 0.5, 24)
         rootFrame.Size = UDim2.fromOffset(desktopW, desktopH)
         rootFrame.ZIndex = 2
@@ -4638,109 +4636,253 @@ __modules["Window"] = function()
         rootScale.Scale = 0.92
         rootScale.Parent = rootFrame
 
-        -- Adaptive layout state
+        -- ============================================================
+        -- ONE UNIFIED LIQUID GLASS WINDOW SHELL
+        -- Soft feathered shadow, crisp 1px specular corner rim, diagonal sheen,
+        -- inset top highlight + bottom shade, zero 3D brick rectangle artifacts!
+        -- ============================================================
+        local shell, shellRec = Glass.CreateSurface({
+            Name = "MainGlassWindow",
+            Parent = rootFrame,
+            Role = "Sidebar",
+            Acrylic = true, -- only activates if user explicitly enables experimental Acrylic in Material Lab
+            Shadow = true,
+            Size = UDim2.fromScale(1, 1),
+            ClipsDescendants = false,
+            ZIndex = 4,
+        })
+
+        -- Inner clipped frame so header, sidebar, and scrolling pages conform smoothly to rounded window corners
+        local shellClip = Instance.new("Frame")
+        shellClip.Name = "ShellClip"
+        shellClip.BackgroundTransparency = 1
+        shellClip.Size = UDim2.fromScale(1, 1)
+        shellClip.ClipsDescendants = true
+        shellClip.ZIndex = 6
+        shellClip.Parent = shell
+
+        local shellClipCorner = Instance.new("UICorner")
+        shellClipCorner.CornerRadius = UDim.new(0, Theme.State.CornerRadius)
+        shellClipCorner.Parent = shellClip
+
+        -- ============================================================
+        -- INTEGRATED TOP GLASS TITLEBAR (Connected Header — drag anywhere!)
+        -- ============================================================
+        local topBar = Instance.new("Frame")
+        topBar.Name = "WindowTitlebar"
+        topBar.BackgroundTransparency = 1
+        topBar.Active = true
+        topBar.Size = UDim2.new(1, 0, 0, headerH)
+        topBar.ZIndex = 12
+        topBar.Parent = shellClip
+
+        makeDraggable(topBar, rootFrame, true)
+
+        -- Subtle horizontal hairline separating titlebar from workspace
+        local headerLine = Instance.new("Frame")
+        headerLine.Name = "HeaderDivider"
+        headerLine.AnchorPoint = Vector2.new(0, 1)
+        headerLine.Position = UDim2.new(0, 0, 1, 0)
+        headerLine.Size = UDim2.new(1, 0, 0, 1)
+        headerLine.BorderSizePixel = 0
+        headerLine.ZIndex = 14
+        headerLine.Parent = topBar
+
+        -- Left cluster: Mobile menu button + Brand badge + Title + Breadcrumb active tab
+        local leftCluster = Instance.new("Frame")
+        leftCluster.Name = "LeftCluster"
+        leftCluster.BackgroundTransparency = 1
+        leftCluster.Position = UDim2.fromOffset(14, 0)
+        leftCluster.Size = UDim2.new(1, -110, 1, 0)
+        leftCluster.ZIndex = 13
+        leftCluster.Parent = topBar
+
+        local leftLayout = Instance.new("UIListLayout")
+        leftLayout.FillDirection = Enum.FillDirection.Horizontal
+        leftLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        leftLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        leftLayout.Padding = UDim.new(0, 9)
+        leftLayout.Parent = leftCluster
+
+        -- Mobile Hamburger Drawer Toggle (visible only in narrow drawer mode)
+        local menuCircle = Glass.CreateSurface({
+            Name = "DrawerMenuBtn",
+            Parent = leftCluster,
+            Role = "Control",
+            Pill = true,
+            Size = UDim2.fromOffset(30, 30),
+            LayoutOrder = 1,
+            ZIndex = 14,
+        })
+        menuCircle.Visible = false
+
+        local menuIcon = Icons.Create(menuCircle, "menu", 13, Color3.new(1, 1, 1))
+        menuIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+        menuIcon.Position = UDim2.fromScale(0.5, 0.5)
+        menuIcon.ZIndex = 15
+
+        local menuBtn = Instance.new("TextButton")
+        menuBtn.BackgroundTransparency = 1
+        menuBtn.Size = UDim2.fromScale(1, 1)
+        menuBtn.Text = ""
+        menuBtn.AutoButtonColor = false
+        menuBtn.ZIndex = 16
+        menuBtn.Parent = menuCircle
+
+        local brandBadge = Icons.CreateBadge(leftCluster, "spark", Theme.State.Accent, 24)
+        brandBadge.LayoutOrder = 2
+        brandBadge.ZIndex = 14
+
+        local brandLbl = Instance.new("TextLabel")
+        brandLbl.Name = "BrandTitle"
+        brandLbl.BackgroundTransparency = 1
+        brandLbl.Size = UDim2.new(0, 0, 1, 0)
+        brandLbl.AutomaticSize = Enum.AutomaticSize.X
+        brandLbl.Font = Enum.Font.GothamBold
+        brandLbl.Text = titleText
+        brandLbl.TextSize = 14
+        brandLbl.TextXAlignment = Enum.TextXAlignment.Left
+        brandLbl.LayoutOrder = 3
+        brandLbl.ZIndex = 14
+        brandLbl.Parent = leftCluster
+
+        local sepSlash = Instance.new("TextLabel")
+        sepSlash.Name = "BreadcrumbSep"
+        sepSlash.BackgroundTransparency = 1
+        sepSlash.Size = UDim2.new(0, 10, 1, 0)
+        sepSlash.Font = Enum.Font.Gotham
+        sepSlash.Text = "/"
+        sepSlash.TextSize = 13
+        sepSlash.LayoutOrder = 4
+        sepSlash.ZIndex = 14
+        sepSlash.Parent = leftCluster
+
+        local pageTitleLbl = Instance.new("TextLabel")
+        pageTitleLbl.Name = "ActiveTabTitle"
+        pageTitleLbl.BackgroundTransparency = 1
+        pageTitleLbl.Size = UDim2.new(0, 0, 1, 0)
+        pageTitleLbl.AutomaticSize = Enum.AutomaticSize.X
+        pageTitleLbl.Font = Enum.Font.GothamSemibold
+        pageTitleLbl.Text = subtitleText
+        pageTitleLbl.TextSize = 13
+        pageTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+        pageTitleLbl.LayoutOrder = 5
+        pageTitleLbl.ZIndex = 14
+        pageTitleLbl.Parent = leftCluster
+
+        -- Right cluster: Integrated glass Minimize & Close buttons
+        local winBtns = Instance.new("Frame")
+        winBtns.Name = "WindowControls"
+        winBtns.BackgroundTransparency = 1
+        winBtns.AnchorPoint = Vector2.new(1, 0.5)
+        winBtns.Position = UDim2.new(1, -12, 0.5, 0)
+        winBtns.Size = UDim2.fromOffset(70, 30)
+        winBtns.ZIndex = 14
+        winBtns.Parent = topBar
+
+        local wbLayout = Instance.new("UIListLayout")
+        wbLayout.FillDirection = Enum.FillDirection.Horizontal
+        wbLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+        wbLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        wbLayout.Padding = UDim.new(0, 7)
+        wbLayout.Parent = winBtns
+
+        local function makeCircleBtn(iconName, onClick)
+            local circle, circleRec = Glass.CreateSurface({
+                Name = "WinBtn_" .. iconName,
+                Parent = winBtns,
+                Role = "Control",
+                Pill = true,
+                Size = UDim2.fromOffset(30, 30),
+                ZIndex = 15,
+            })
+            local ic = Icons.Create(circle, iconName, 12, Color3.new(1, 1, 1))
+            ic.AnchorPoint = Vector2.new(0.5, 0.5)
+            ic.Position = UDim2.fromScale(0.5, 0.5)
+            ic.ZIndex = 16
+
+            local btn = Instance.new("TextButton")
+            btn.BackgroundTransparency = 1
+            btn.Size = UDim2.fromScale(1, 1)
+            btn.Text = ""
+            btn.AutoButtonColor = false
+            btn.ZIndex = 17
+            btn.Parent = circle
+
+            Controls.BindTheme(circle, function(_, pal)
+                Icons.SetColor(ic, pal.TextPrimary)
+            end)
+
+            btn.MouseEnter:Connect(function()
+                Glass.PlaySweep(circleRec)
+            end)
+            btn.Activated:Connect(onClick)
+            return circle
+        end
+
+        -- ============================================================
+        -- CONNECTED SPLIT BODY (Left Sidebar + 1px Divider + Right Content)
+        -- ============================================================
+        local bodyArea = Instance.new("Frame")
+        bodyArea.Name = "WindowBody"
+        bodyArea.BackgroundTransparency = 1
+        bodyArea.Position = UDim2.fromOffset(0, headerH)
+        bodyArea.Size = UDim2.new(1, 0, 1, -headerH)
+        bodyArea.ZIndex = 7
+        bodyArea.Parent = shellClip
+
         local isDrawerMode = false
         local drawerOpen = false
         local openScaleVal = 1.0
         local responsiveFactor = 1.0
-        local navRowHeight = Services.IsMobile() and 38 or 34
+        local navRowHeight = Services.IsMobile() and 36 or 33
         local navRowStep = navRowHeight + 4
 
-        -- Drawer scrim (shown behind sidebar only in Mobile Drawer Mode)
+        -- Drawer scrim inside bodyArea (only used in Mobile Portrait Drawer Mode)
         local drawerScrim = Instance.new("TextButton")
         drawerScrim.Name = "DrawerScrim"
         drawerScrim.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-        drawerScrim.BackgroundTransparency = 0.56
+        drawerScrim.BackgroundTransparency = 0.52
         drawerScrim.BorderSizePixel = 0
         drawerScrim.Size = UDim2.fromScale(1, 1)
         drawerScrim.Text = ""
         drawerScrim.AutoButtonColor = false
         drawerScrim.Visible = false
         drawerScrim.ZIndex = 24
-        drawerScrim.Parent = rootFrame
+        drawerScrim.Parent = bodyArea
 
-        local drawerScrimCorner = Instance.new("UICorner")
-        drawerScrimCorner.CornerRadius = UDim.new(0, Theme.State.CornerRadius)
-        drawerScrimCorner.Parent = drawerScrim
+        -- Connected Left Sidebar Pane (subtle darker frosted tint inside the unified glass window)
+        local sidebar = Instance.new("Frame")
+        sidebar.Name = "SidebarPane"
+        sidebar.BorderSizePixel = 0
+        sidebar.Position = UDim2.fromOffset(0, 0)
+        sidebar.Size = UDim2.new(0, sidebarW, 1, 0)
+        sidebar.ClipsDescendants = true
+        sidebar.ZIndex = 28
+        sidebar.Parent = bodyArea
 
-        -- ============================================================
-        -- LEFT FLOATING GLASS SIDEBAR (or Mobile Slide-Out Glass Drawer)
-        -- ============================================================
-        local sidebar = Glass.CreateSurface({
-            Name = "GlassSidebar",
-            Parent = rootFrame,
-            Role = "Sidebar",
-            Acrylic = true,
-            Shadow = true,
-            Position = UDim2.fromOffset(0, 0),
-            Size = UDim2.new(0, sidebarW, 1, 0),
-            ClipsDescendants = true,
-            ZIndex = 30,
-        })
+        -- Vertical 1px glass separator on right edge of sidebar
+        local sideDivider = Instance.new("Frame")
+        sideDivider.Name = "SidebarDivider"
+        sideDivider.AnchorPoint = Vector2.new(1, 0)
+        sideDivider.Position = UDim2.new(1, 0, 0, 0)
+        sideDivider.Size = UDim2.new(0, 1, 1, 0)
+        sideDivider.BorderSizePixel = 0
+        sideDivider.ZIndex = 30
+        sideDivider.Parent = sidebar
 
-        -- Sidebar Header (drag handle on desktop; includes close drawer button on mobile)
-        local sideHeader = Instance.new("Frame")
-        sideHeader.Name = "SidebarHeader"
-        sideHeader.BackgroundTransparency = 1
-        sideHeader.Active = true
-        sideHeader.Size = UDim2.new(1, 0, 0, 50)
-        sideHeader.ZIndex = 34
-        sideHeader.Parent = sidebar
-
-        local brandLbl = Instance.new("TextLabel")
-        brandLbl.BackgroundTransparency = 1
-        brandLbl.Position = UDim2.fromOffset(18, 11)
-        brandLbl.Size = UDim2.new(1, -50, 0, 20)
-        brandLbl.Font = Enum.Font.GothamBold
-        brandLbl.Text = titleText
-        brandLbl.TextSize = 15
-        brandLbl.TextXAlignment = Enum.TextXAlignment.Left
-        brandLbl.TextTruncate = Enum.TextTruncate.AtEnd
-        brandLbl.ZIndex = 35
-        brandLbl.Parent = sideHeader
-
-        local subBrandLbl = Instance.new("TextLabel")
-        subBrandLbl.BackgroundTransparency = 1
-        subBrandLbl.Position = UDim2.fromOffset(18, 31)
-        subBrandLbl.Size = UDim2.new(1, -50, 0, 14)
-        subBrandLbl.Font = Enum.Font.GothamMedium
-        subBrandLbl.Text = subtitleText
-        subBrandLbl.TextSize = 10
-        subBrandLbl.TextXAlignment = Enum.TextXAlignment.Left
-        subBrandLbl.ZIndex = 35
-        subBrandLbl.Parent = sideHeader
-
-        local drawerCloseBtn = Instance.new("TextButton")
-        drawerCloseBtn.Name = "CloseDrawer"
-        drawerCloseBtn.AnchorPoint = Vector2.new(1, 0.5)
-        drawerCloseBtn.Position = UDim2.new(1, -12, 0.5, 0)
-        drawerCloseBtn.Size = UDim2.fromOffset(30, 30)
-        drawerCloseBtn.BackgroundTransparency = 1
-        drawerCloseBtn.Text = ""
-        drawerCloseBtn.AutoButtonColor = false
-        drawerCloseBtn.Visible = false
-        drawerCloseBtn.ZIndex = 36
-        drawerCloseBtn.Parent = sideHeader
-
-        local drawerCloseIcon = Icons.Create(drawerCloseBtn, "close", 13, Color3.new(1, 1, 1))
-        drawerCloseIcon.AnchorPoint = Vector2.new(0.5, 0.5)
-        drawerCloseIcon.Position = UDim2.fromScale(0.5, 0.5)
-        drawerCloseIcon.ZIndex = 37
-
-        makeDraggable(sideHeader, rootFrame, true)
-
-        -- Unified scrollable body inside Sidebar so BOTH nav tabs AND material footer stay 100% reachable on short mobile landscape screens!
+        -- Scrollable sidebar body so Nav tabs + Glass Material Footer NEVER clip on short phones
         local sideBody = Instance.new("ScrollingFrame")
         sideBody.Name = "SidebarBody"
         sideBody.BackgroundTransparency = 1
         sideBody.BorderSizePixel = 0
-        sideBody.Position = UDim2.fromOffset(10, 52)
-        sideBody.Size = UDim2.new(1, -20, 1, -62)
+        sideBody.Position = UDim2.fromOffset(10, 10)
+        sideBody.Size = UDim2.new(1, -21, 1, -18)
         sideBody.ScrollBarThickness = 2
-        sideBody.ScrollBarImageTransparency = 0.7
+        sideBody.ScrollBarImageTransparency = 0.72
         sideBody.AutomaticCanvasSize = Enum.AutomaticSize.Y
         sideBody.CanvasSize = UDim2.fromOffset(0, 0)
-        sideBody.ZIndex = 33
+        sideBody.ZIndex = 29
         sideBody.Parent = sidebar
 
         local sideBodyLayout = Instance.new("UIListLayout")
@@ -4754,17 +4896,17 @@ __modules["Window"] = function()
         navContainer.Size = UDim2.new(1, 0, 0, 0)
         navContainer.AutomaticSize = Enum.AutomaticSize.Y
         navContainer.LayoutOrder = 1
-        navContainer.ZIndex = 34
+        navContainer.ZIndex = 30
         navContainer.Parent = sideBody
 
-        -- Sliding liquid glass pill behind the active nav tab
+        -- Sliding Liquid Glass selection pill behind active nav tab
         local navPill = Instance.new("Frame")
         navPill.Name = "ActiveNavPill"
         navPill.Position = UDim2.fromOffset(0, 0)
         navPill.Size = UDim2.new(1, 0, 0, navRowHeight)
         navPill.BorderSizePixel = 0
         navPill.Visible = false
-        navPill.ZIndex = 34
+        navPill.ZIndex = 30
         navPill.Parent = navContainer
 
         local navPillCorner = Instance.new("UICorner")
@@ -4774,8 +4916,8 @@ __modules["Window"] = function()
         local navPillStroke = Instance.new("UIStroke")
         navPillStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         navPillStroke.Color = Color3.fromRGB(255, 255, 255)
-        navPillStroke.Thickness = 1.1
-        navPillStroke.Transparency = 0.55
+        navPillStroke.Thickness = 1
+        navPillStroke.Transparency = 0.58
         navPillStroke.Parent = navPill
 
         local navItemsHolder = Instance.new("Frame")
@@ -4783,7 +4925,7 @@ __modules["Window"] = function()
         navItemsHolder.BackgroundTransparency = 1
         navItemsHolder.Size = UDim2.new(1, 0, 0, 0)
         navItemsHolder.AutomaticSize = Enum.AutomaticSize.Y
-        navItemsHolder.ZIndex = 35
+        navItemsHolder.ZIndex = 31
         navItemsHolder.Parent = navContainer
 
         local navLayout = Instance.new("UIListLayout")
@@ -4798,7 +4940,7 @@ __modules["Window"] = function()
         footer.Size = UDim2.new(1, 0, 0, 0)
         footer.AutomaticSize = Enum.AutomaticSize.Y
         footer.LayoutOrder = 2
-        footer.ZIndex = 35
+        footer.ZIndex = 31
         footer.Parent = sideBody
 
         local footerPad = Instance.new("UIPadding")
@@ -4824,7 +4966,7 @@ __modules["Window"] = function()
             Compact = true,
             ShowValue = false,
             LayoutOrder = 2,
-            ZIndex = 36,
+            ZIndex = 32,
             Callback = function(v)
                 Theme.Set("GlassTint", v / 100)
             end,
@@ -4838,7 +4980,7 @@ __modules["Window"] = function()
         appLabel.TextSize = 11
         appLabel.TextXAlignment = Enum.TextXAlignment.Left
         appLabel.LayoutOrder = 3
-        appLabel.ZIndex = 36
+        appLabel.ZIndex = 32
         appLabel.Parent = footer
 
         local footerAppearance = Controls.CreateSegmented(footer, {
@@ -4848,7 +4990,7 @@ __modules["Window"] = function()
             Height = 28,
             TextSize = 11,
             LayoutOrder = 4,
-            ZIndex = 36,
+            ZIndex = 32,
             Callback = function(mode)
                 Theme.SetAppearance(mode, Services.Lighting)
             end,
@@ -4860,7 +5002,7 @@ __modules["Window"] = function()
             Default = Theme.State.Preset,
             Compact = true,
             LayoutOrder = 5,
-            ZIndex = 36,
+            ZIndex = 32,
             Callback = function(preset)
                 Theme.ApplyPreset(preset)
                 footerTintSlider:Set(math.floor(Theme.State.GlassTint * 100 + 0.5), true)
@@ -4868,134 +5010,17 @@ __modules["Window"] = function()
         })
 
         -- ============================================================
-        -- RIGHT OPEN CANVAS (EXACT rust-glass layout — NO outer wireframe box!
-        -- Floating glass cards sit directly over the live 3D Roblox world!)
+        -- CONNECTED RIGHT CONTENT PANE (Inside the same unified glass shell!)
         -- ============================================================
-        local contentX = sidebarW + paneGap
-        local canvas = Instance.new("Frame")
-        canvas.Name = "OpenCanvas"
-        canvas.BackgroundTransparency = 1
-        canvas.BorderSizePixel = 0
-        canvas.Position = UDim2.fromOffset(contentX, 0)
-        canvas.Size = UDim2.new(1, -contentX, 1, 0)
-        canvas.ClipsDescendants = false
-        canvas.ZIndex = 4
-        canvas.Parent = rootFrame
-
-        local topBar = Instance.new("Frame")
-        topBar.Name = "CanvasHeader"
-        topBar.BackgroundTransparency = 1
-        topBar.Active = true
-        topBar.Size = UDim2.new(1, 0, 0, 48)
-        topBar.ZIndex = 8
-        topBar.Parent = canvas
-
-        makeDraggable(topBar, rootFrame, true)
-
-        -- Mobile Hamburger Drawer Button (visible in Drawer Mode)
-        local menuCircle = Glass.CreateSurface({
-            Name = "DrawerMenuBtn",
-            Parent = topBar,
-            Role = "Popover",
-            Pill = true,
-            Acrylic = true,
-            Shadow = true,
-            AnchorPoint = Vector2.new(0, 0.5),
-            Position = UDim2.new(0, 4, 0.5, 0),
-            Size = UDim2.fromOffset(36, 36),
-            ZIndex = 10,
-        })
-        menuCircle.Visible = false
-
-        local menuIcon = Icons.Create(menuCircle, "menu", 15, Color3.new(1, 1, 1))
-        menuIcon.AnchorPoint = Vector2.new(0.5, 0.5)
-        menuIcon.Position = UDim2.fromScale(0.5, 0.5)
-        menuIcon.ZIndex = 12
-
-        local menuBtn = Instance.new("TextButton")
-        menuBtn.BackgroundTransparency = 1
-        menuBtn.Size = UDim2.fromScale(1, 1)
-        menuBtn.Text = ""
-        menuBtn.AutoButtonColor = false
-        menuBtn.ZIndex = 13
-        menuBtn.Parent = menuCircle
-
-        local pageTitleLbl = Instance.new("TextLabel")
-        pageTitleLbl.Name = "PageTitle"
-        pageTitleLbl.BackgroundTransparency = 1
-        pageTitleLbl.Position = UDim2.fromOffset(8, 6)
-        pageTitleLbl.Size = UDim2.new(1, -110, 0, 34)
-        pageTitleLbl.Font = Enum.Font.GothamBold
-        pageTitleLbl.Text = titleText
-        pageTitleLbl.TextSize = 24
-        pageTitleLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-        pageTitleLbl.TextStrokeTransparency = 0.68
-        pageTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
-        pageTitleLbl.TextTruncate = Enum.TextTruncate.AtEnd
-        pageTitleLbl.ZIndex = 9
-        pageTitleLbl.Parent = topBar
-
-        -- Floating Liquid Glass window control circles (pure vector icons, 34x34 touch targets)
-        local winBtns = Instance.new("Frame")
-        winBtns.BackgroundTransparency = 1
-        winBtns.AnchorPoint = Vector2.new(1, 0.5)
-        winBtns.Position = UDim2.new(1, -4, 0.5, 0)
-        winBtns.Size = UDim2.fromOffset(78, 34)
-        winBtns.ZIndex = 9
-        winBtns.Parent = topBar
-
-        local wbLayout = Instance.new("UIListLayout")
-        wbLayout.FillDirection = Enum.FillDirection.Horizontal
-        wbLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-        wbLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-        wbLayout.Padding = UDim.new(0, 8)
-        wbLayout.Parent = winBtns
-
-        local function makeCircleBtn(iconName, onClick)
-            local circle, circleRec = Glass.CreateSurface({
-                Name = "WinBtn_" .. iconName,
-                Parent = winBtns,
-                Role = "Card",
-                Pill = true,
-                Acrylic = true,
-                Shadow = true,
-                Size = UDim2.fromOffset(34, 34),
-                ZIndex = 10,
-            })
-            local ic = Icons.Create(circle, iconName, 13, Color3.new(1, 1, 1))
-            ic.AnchorPoint = Vector2.new(0.5, 0.5)
-            ic.Position = UDim2.fromScale(0.5, 0.5)
-            ic.ZIndex = 12
-
-            local btn = Instance.new("TextButton")
-            btn.BackgroundTransparency = 1
-            btn.Size = UDim2.fromScale(1, 1)
-            btn.Text = ""
-            btn.AutoButtonColor = false
-            btn.ZIndex = 13
-            btn.Parent = circle
-
-            Controls.BindTheme(circle, function(_, pal)
-                Icons.SetColor(ic, pal.TextPrimary)
-            end)
-
-            btn.MouseEnter:Connect(function()
-                Glass.PlaySweep(circleRec)
-            end)
-            btn.Activated:Connect(onClick)
-            return circle
-        end
-
-        -- Pages Container
         local pagesHolder = Instance.new("Frame")
-        pagesHolder.Name = "Pages"
+        pagesHolder.Name = "ContentPane"
         pagesHolder.BackgroundTransparency = 1
-        pagesHolder.Position = UDim2.fromOffset(0, 50)
-        pagesHolder.Size = UDim2.new(1, 0, 1, -50)
-        pagesHolder.ZIndex = 6
-        pagesHolder.Parent = canvas
+        pagesHolder.Position = UDim2.fromOffset(sidebarW, 0)
+        pagesHolder.Size = UDim2.new(1, -sidebarW, 1, 0)
+        pagesHolder.ZIndex = 8
+        pagesHolder.Parent = bodyArea
 
-        -- WindUI-style bottom-right resize handle (desktop / tablet, pure ASCII/vector)
+        -- Desktop resize grip in bottom-right corner of the unified window
         local resizeGrip = Instance.new("TextButton")
         resizeGrip.Name = "ResizeGrip"
         resizeGrip.AnchorPoint = Vector2.new(1, 1)
@@ -5006,24 +5031,22 @@ __modules["Window"] = function()
         resizeGrip.Font = Enum.Font.GothamBold
         resizeGrip.Text = "//"
         resizeGrip.TextSize = 10
-        resizeGrip.TextTransparency = 0.55
-        resizeGrip.ZIndex = 16
-        resizeGrip.Parent = canvas
+        resizeGrip.TextTransparency = 0.58
+        resizeGrip.ZIndex = 20
+        resizeGrip.Parent = shellClip
 
         -- ============================================================
-        -- WINDUI-INSPIRED FLOATING LIQUID GLASS OPEN PILL (Mobile & Desktop)
-        -- Positioned safely below Roblox TopBar inset; single-touch draggable
+        -- FLOATING LIQUID GLASS OPEN PILL (When minimized — Mobile & PC)
         -- ============================================================
         local miniPill = Glass.CreateSurface({
             Name = "OpenGlassPill",
             Parent = screenGui,
             Role = "Popover",
             Pill = true,
-            Acrylic = true,
             Shadow = true,
             AnchorPoint = Vector2.new(0.5, 0),
             Position = UDim2.new(0.5, 0, 0, 56),
-            Size = UDim2.fromOffset(178, 42),
+            Size = UDim2.fromOffset(178, 40),
             ZIndex = 160,
         })
         miniPill.Visible = false
@@ -5033,15 +5056,15 @@ __modules["Window"] = function()
         miniScale.Scale = 0.85
         miniScale.Parent = miniPill
 
-        local miniIcon = Icons.Create(miniPill, "spark", 15, Theme.State.Accent)
+        local miniIcon = Icons.Create(miniPill, "spark", 14, Theme.State.Accent)
         miniIcon.AnchorPoint = Vector2.new(0, 0.5)
         miniIcon.Position = UDim2.new(0, 15, 0.5, 0)
         miniIcon.ZIndex = 164
 
         local miniLabel = Instance.new("TextLabel")
         miniLabel.BackgroundTransparency = 1
-        miniLabel.Position = UDim2.fromOffset(38, 0)
-        miniLabel.Size = UDim2.new(1, -50, 1, 0)
+        miniLabel.Position = UDim2.fromOffset(37, 0)
+        miniLabel.Size = UDim2.new(1, -48, 1, 0)
         miniLabel.Font = Enum.Font.GothamBold
         miniLabel.Text = titleText
         miniLabel.TextSize = 13
@@ -5058,7 +5081,6 @@ __modules["Window"] = function()
         miniBtn.ZIndex = 166
         miniBtn.Parent = miniPill
 
-        -- Single-touch drag vs tap on Open Pill + viewport safe clamping
         local pillActiveTouch = nil
         local pillDragStart = nil
         local pillWasDragged = false
@@ -5076,7 +5098,8 @@ __modules["Window"] = function()
 
         local pillMoveConn = Services.UserInputService.InputChanged:Connect(function(input)
             if not pillDragStart or not pillStartPos then return end
-            local matched = pillActiveTouch and (input == pillActiveTouch) or (not pillActiveTouch and input.UserInputType == Enum.UserInputType.MouseMovement)
+            local matched = pillActiveTouch and (input == pillActiveTouch)
+                or (not pillActiveTouch and input.UserInputType == Enum.UserInputType.MouseMovement)
             if not matched then return end
 
             local d = input.Position - pillDragStart
@@ -5085,7 +5108,7 @@ __modules["Window"] = function()
                 local vp = Services.GetViewportSize()
                 local halfW = math.max(20, vp.X * 0.5 - 94)
                 local nx = math.clamp(pillStartPos.X.Offset + d.X, -halfW, halfW)
-                local ny = math.clamp(pillStartPos.Y.Offset + d.Y, 44, math.max(56, vp.Y - 56))
+                local ny = math.clamp(pillStartPos.Y.Offset + d.Y, 46, math.max(58, vp.Y - 56))
                 miniPill.Position = UDim2.new(0.5, nx, 0, ny)
             end
         end)
@@ -5102,7 +5125,7 @@ __modules["Window"] = function()
         end)
 
         -- ============================================================
-        -- DRAWER SPRING & RESPONSIVE VIEWPORT LAYOUT ENGINE
+        -- DRAWER SPRING & RESPONSIVE VIEWPORT LAYOUT
         -- ============================================================
         local isOpen = true
         local destroyed = false
@@ -5111,7 +5134,7 @@ __modules["Window"] = function()
         local connections = { pillMoveConn, pillEndConn }
         local cleanupHooks = {}
 
-        local drawerSpring = Spring.new(-sidebarW - 24, 380, 28, function(x)
+        local drawerSpring = Spring.new(-sidebarW - 10, 380, 28, function(x)
             if isDrawerMode and sidebar and sidebar.Parent then
                 sidebar.Position = UDim2.fromOffset(x, 0)
             end
@@ -5125,7 +5148,7 @@ __modules["Window"] = function()
                 sidebar.Visible = true
                 drawerSpring:SetTarget(0)
             else
-                drawerSpring:SetTarget(-sidebarW - 24)
+                drawerSpring:SetTarget(-sidebarW - 10)
                 task.delay(0.24, function()
                     if isDrawerMode and not drawerOpen and sidebar and sidebar.Parent then
                         sidebar.Visible = false
@@ -5137,45 +5160,38 @@ __modules["Window"] = function()
         menuBtn.Activated:Connect(function()
             setDrawerOpen(not drawerOpen)
         end)
-        drawerCloseBtn.Activated:Connect(function()
-            setDrawerOpen(false)
-        end)
         drawerScrim.Activated:Connect(function()
             setDrawerOpen(false)
         end)
 
         local function applyResponsiveLayout()
             local vp = Services.GetViewportSize()
-            local narrow = vp.X < 680
-            local shortLandscape = vp.Y < 480
-            -- Always keep hub safely BELOW Roblox's TopBar (~56px) so top buttons never overlap!
+            local narrow = vp.X < 640
+            local shortLandscape = vp.Y < 460
+            -- Always stay cleanly below Roblox's 56px TopBar
             local topSafe = 58
             local botSafe = 14
-            local availH = math.max(260, vp.Y - topSafe - botSafe)
+            local availH = math.max(255, vp.Y - topSafe - botSafe)
             local centerOffsetY = math.floor((topSafe - botSafe) * 0.5)
 
             isDrawerMode = narrow
 
             if narrow then
-                local targetW = math.clamp(vp.X - 24, 300, 620)
-                local targetH = math.clamp(availH, 280, 560)
+                local targetW = math.clamp(vp.X - 24, 300, 580)
+                local targetH = math.clamp(availH, 280, 540)
                 rootFrame.Size = UDim2.fromOffset(targetW, targetH)
                 rootFrame.Position = UDim2.new(0.5, 0, 0.5, centerOffsetY)
                 responsiveFactor = 1.0
 
-                canvas.Position = UDim2.fromOffset(0, 0)
-                canvas.Size = UDim2.fromScale(1, 1)
                 menuCircle.Visible = true
-                drawerCloseBtn.Visible = true
                 resizeGrip.Visible = false
-                pageTitleLbl.Position = UDim2.fromOffset(50, 6)
-                pageTitleLbl.Size = UDim2.new(1, -142, 0, 34)
-                pageTitleLbl.TextSize = 20
+                pagesHolder.Position = UDim2.fromOffset(0, 0)
+                pagesHolder.Size = UDim2.fromScale(1, 1)
 
-                sidebar.Size = UDim2.new(0, math.min(232, targetW - 44), 1, 0)
+                sidebar.Size = UDim2.new(0, math.min(216, targetW - 40), 1, 0)
                 if not drawerOpen then
                     sidebar.Visible = false
-                    sidebar.Position = UDim2.fromOffset(-260, 0)
+                    sidebar.Position = UDim2.fromOffset(-230, 0)
                     drawerScrim.Visible = false
                 else
                     sidebar.Visible = true
@@ -5186,27 +5202,21 @@ __modules["Window"] = function()
                 drawerOpen = false
                 drawerScrim.Visible = false
                 menuCircle.Visible = false
-                drawerCloseBtn.Visible = false
                 resizeGrip.Visible = not Services.IsMobile()
-                pageTitleLbl.Position = UDim2.fromOffset(8, 6)
-                pageTitleLbl.Size = UDim2.new(1, -104, 0, 34)
-                pageTitleLbl.TextSize = shortLandscape and 20 or 24
 
-                local curSideW = shortLandscape and 190 or sidebarW
-                local targetW = math.clamp(math.min(desktopW, vp.X - 32), 540, 1100)
-                local targetH = math.clamp(math.min(desktopH, availH), 265, 760)
+                local curSideW = shortLandscape and 178 or sidebarW
+                local targetW = math.clamp(math.min(desktopW, vp.X - 32), 540, 1080)
+                local targetH = math.clamp(math.min(desktopH, availH), 265, 740)
                 rootFrame.Size = UDim2.fromOffset(targetW, targetH)
                 rootFrame.Position = UDim2.new(0.5, 0, 0.5, centerOffsetY)
-
                 responsiveFactor = 1.0
 
                 sidebar.Visible = true
                 sidebar.Position = UDim2.fromOffset(0, 0)
                 sidebar.Size = UDim2.new(0, curSideW, 1, 0)
 
-                local cX = curSideW + paneGap
-                canvas.Position = UDim2.fromOffset(cX, 0)
-                canvas.Size = UDim2.new(1, -cX, 1, 0)
+                pagesHolder.Position = UDim2.fromOffset(curSideW, 0)
+                pagesHolder.Size = UDim2.new(1, -curSideW, 1, 0)
             end
 
             if rootScale and rootScale.Parent then
@@ -5215,7 +5225,7 @@ __modules["Window"] = function()
             task.defer(Glass.RefreshAcrylic)
         end
 
-        -- Desktop resize grip drag
+        -- Desktop resize grip
         do
             local resizing = false
             local rStart, rSize = nil, nil
@@ -5230,8 +5240,8 @@ __modules["Window"] = function()
                 if not resizing or not rStart or not rSize then return end
                 if inp.UserInputType == Enum.UserInputType.MouseMovement then
                     local d = inp.Position - rStart
-                    desktopW = math.clamp(rSize.X + d.X, 580, 1080)
-                    desktopH = math.clamp(rSize.Y + d.Y, 340, 740)
+                    desktopW = math.clamp(rSize.X + d.X, 560, 1080)
+                    desktopH = math.clamp(rSize.Y + d.Y, 320, 740)
                     applyResponsiveLayout()
                 end
             end))
@@ -5243,7 +5253,7 @@ __modules["Window"] = function()
         end
 
         -- ============================================================
-        -- WINDOW VISIBILITY & OPEN/CLOSE SPRINGS
+        -- VISIBILITY & SPRING ANIMATIONS
         -- ============================================================
         local openSpring = Spring.new(0.90, 360, 26, function(s)
             openScaleVal = s
@@ -5273,18 +5283,11 @@ __modules["Window"] = function()
             FooterPreset = footerPreset,
         }
 
-        -- WindUI-style EditOpenButton customization helper
         function windowApi:EditOpenButton(bOpts)
             bOpts = bOpts or {}
-            if bOpts.Title then
-                miniLabel.Text = tostring(bOpts.Title)
-            end
-            if bOpts.Position then
-                miniPill.Position = bOpts.Position
-            end
-            if bOpts.Width then
-                miniPill.Size = UDim2.fromOffset(bOpts.Width, 42)
-            end
+            if bOpts.Title then miniLabel.Text = tostring(bOpts.Title) end
+            if bOpts.Position then miniPill.Position = bOpts.Position end
+            if bOpts.Width then miniPill.Size = UDim2.fromOffset(bOpts.Width, 40) end
         end
 
         function windowApi:SetVisible(vis)
@@ -5296,10 +5299,9 @@ __modules["Window"] = function()
                 miniPill.Visible = false
                 openSpring:Snap(0.92)
                 openSpring:SetTarget(1.0)
+                Glass.PlaySweep(shellRec)
             else
-                if isDrawerMode then
-                    setDrawerOpen(false)
-                end
+                if isDrawerMode then setDrawerOpen(false) end
                 openSpring:SetTarget(0.90)
                 rootFrame.Visible = false
                 miniPill.Visible = true
@@ -5312,35 +5314,17 @@ __modules["Window"] = function()
             self:SetVisible(not isOpen)
         end
 
-        function windowApi:SetToggleKey(kc)
-            toggleKey = kc
-        end
-
-        function windowApi:GetToggleKey()
-            return toggleKey
-        end
-
-        function windowApi:Notify(nOpts)
-            toastManager:Notify(nOpts)
-        end
-
-        function windowApi:Alert(aOpts)
-            Feedback.ShowAlert(overlayRoot, aOpts)
-        end
-
-        function windowApi:OnCleanup(fn)
-            table.insert(cleanupHooks, fn)
-        end
+        function windowApi:SetToggleKey(kc) toggleKey = kc end
+        function windowApi:GetToggleKey() return toggleKey end
+        function windowApi:Notify(nOpts) toastManager:Notify(nOpts) end
+        function windowApi:Alert(aOpts) Feedback.ShowAlert(overlayRoot, aOpts) end
+        function windowApi:OnCleanup(fn) table.insert(cleanupHooks, fn) end
 
         function windowApi:Destroy()
             if destroyed then return end
             destroyed = true
-            for _, fn in ipairs(cleanupHooks) do
-                pcall(fn)
-            end
-            for _, c in ipairs(connections) do
-                pcall(function() c:Disconnect() end)
-            end
+            for _, fn in ipairs(cleanupHooks) do pcall(fn) end
+            for _, c in ipairs(connections) do pcall(function() c:Disconnect() end) end
             openSpring:Destroy()
             miniSpring:Destroy()
             navPillSpring:Destroy()
@@ -5370,12 +5354,8 @@ __modules["Window"] = function()
                 ConfirmText = "Unload",
                 CancelText = "Minimize",
                 Destructive = true,
-                OnConfirm = function()
-                    windowApi:Destroy()
-                end,
-                OnCancel = function()
-                    windowApi:SetVisible(false)
-                end,
+                OnConfirm = function() windowApi:Destroy() end,
+                OnCancel = function() windowApi:SetVisible(false) end,
             })
         end)
 
@@ -5401,24 +5381,31 @@ __modules["Window"] = function()
         end))
 
         Controls.BindTheme(rootFrame, function(state, pal)
+            shellClipCorner.CornerRadius = UDim.new(0, state.CornerRadius)
+            brandBadge.BackgroundColor3 = state.Accent
             brandLbl.TextColor3 = pal.TextPrimary
-            subBrandLbl.TextColor3 = pal.TextMuted
+            sepSlash.TextColor3 = pal.TextMuted
+            pageTitleLbl.TextColor3 = pal.TextSecondary
+            headerLine.BackgroundColor3 = pal.Divider
+            headerLine.BackgroundTransparency = pal.DividerTrans
+            sideDivider.BackgroundColor3 = pal.Divider
+            sideDivider.BackgroundTransparency = pal.DividerTrans
             appLabel.TextColor3 = pal.TextSecondary
-            pageTitleLbl.TextColor3 = pal.Mode == "Light" and pal.TextPrimary or Color3.fromRGB(255, 255, 255)
-            pageTitleLbl.TextStrokeTransparency = pal.Mode == "Light" and 0.92 or 0.65
             Icons.SetColor(menuIcon, pal.TextPrimary)
-            Icons.SetColor(drawerCloseIcon, pal.TextSecondary)
             resizeGrip.TextColor3 = pal.TextMuted
             miniLabel.TextColor3 = pal.TextPrimary
-            drawerScrimCorner.CornerRadius = UDim.new(0, state.CornerRadius)
             Icons.SetColor(miniIcon, state.Accent)
 
+            -- Subtle sidebar glass depth contrast (deeper in drawer mode so text over cards stays crisp)
+            sidebar.BackgroundColor3 = pal.Mode == "Light" and Color3.fromRGB(238, 242, 250) or Color3.fromRGB(10, 12, 18)
+            sidebar.BackgroundTransparency = isDrawerMode and (pal.Mode == "Light" and 0.08 or 0.12) or (pal.Mode == "Light" and 0.65 or 0.68)
+
             if pal.Mode == "Light" then
-                navPill.BackgroundColor3 = Color3.fromRGB(205, 198, 212)
-                navPill.BackgroundTransparency = 0.42
+                navPill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                navPill.BackgroundTransparency = 0.25
             else
                 navPill.BackgroundColor3 = pal.PillActiveBg
-                navPill.BackgroundTransparency = 0.60
+                navPill.BackgroundTransparency = 0.72
             end
 
             footerTintSlider:Set(math.floor(state.GlassTint * 100 + 0.5), true)
@@ -5442,9 +5429,7 @@ __modules["Window"] = function()
         function windowApi:SelectTab(tabObj)
             if not tabObj then return end
             if activeTab == tabObj then
-                if isDrawerMode and drawerOpen then
-                    setDrawerOpen(false)
-                end
+                if isDrawerMode and drawerOpen then setDrawerOpen(false) end
                 return
             end
             activeTab = tabObj
@@ -5483,27 +5468,25 @@ __modules["Window"] = function()
             navBtn.Size = UDim2.new(1, 0, 0, navRowHeight)
             navBtn.Text = ""
             navBtn.LayoutOrder = idx
-            navBtn.ZIndex = 36
+            navBtn.ZIndex = 32
             navBtn.Parent = navItemsHolder
 
-            local iconObj = Icons.Create(navBtn, tabOpts.Icon or "cube", 15, Theme.GetPalette().TextPrimary)
+            local iconObj = Icons.Create(navBtn, tabOpts.Icon or "cube", 14, Theme.GetPalette().TextPrimary)
             iconObj.AnchorPoint = Vector2.new(0, 0.5)
             iconObj.Position = UDim2.new(0, 12, 0.5, 0)
-            iconObj.ZIndex = 37
+            iconObj.ZIndex = 33
 
             local lbl = Instance.new("TextLabel")
             lbl.BackgroundTransparency = 1
-            lbl.Position = UDim2.fromOffset(36, 0)
-            lbl.Size = UDim2.new(1, -44, 1, 0)
+            lbl.Position = UDim2.fromOffset(34, 0)
+            lbl.Size = UDim2.new(1, -40, 1, 0)
             lbl.Font = Enum.Font.GothamMedium
             lbl.Text = tTitle
             lbl.TextColor3 = Theme.GetPalette().TextSecondary
-            lbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-            lbl.TextStrokeTransparency = 0.86
             lbl.TextSize = 13
             lbl.TextXAlignment = Enum.TextXAlignment.Left
             lbl.TextTruncate = Enum.TextTruncate.AtEnd
-            lbl.ZIndex = 37
+            lbl.ZIndex = 33
             lbl.Parent = navBtn
 
             local page = Instance.new("ScrollingFrame")
@@ -5516,22 +5499,19 @@ __modules["Window"] = function()
             page.AutomaticCanvasSize = Enum.AutomaticSize.Y
             page.CanvasSize = UDim2.fromOffset(0, 0)
             page.Visible = false
-            page.ZIndex = 7
+            page.ZIndex = 9
             page.Parent = pagesHolder
 
             local pagePad = Instance.new("UIPadding")
-            pagePad.PaddingTop = UDim.new(0, 6)
-            pagePad.PaddingBottom = UDim.new(0, 24)
-            pagePad.PaddingLeft = UDim.new(0, 6)
-            pagePad.PaddingRight = UDim.new(0, 10)
+            pagePad.PaddingTop = UDim.new(0, 12)
+            pagePad.PaddingBottom = UDim.new(0, 20)
+            pagePad.PaddingLeft = UDim.new(0, 14)
+            pagePad.PaddingRight = UDim.new(0, 16)
             pagePad.Parent = page
-
-            -- Keep per-panel Acrylic 3D glass blur synced as user scrolls cards
-            page:GetPropertyChangedSignal("CanvasPosition"):Connect(Glass.RefreshAcrylic)
 
             local pageLayout = Instance.new("UIListLayout")
             pageLayout.SortOrder = Enum.SortOrder.LayoutOrder
-            pageLayout.Padding = UDim.new(0, 12)
+            pageLayout.Padding = UDim.new(0, 10)
             pageLayout.Parent = page
 
             local tabApi = attachBuilders(page, overlayRoot)
@@ -5866,7 +5846,7 @@ __modules["Hub"] = function()
         profileRow.BackgroundTransparency = 1
         profileRow.Size = UDim2.new(1, 0, 0, 56)
         profileRow.LayoutOrder = 1
-        profileRow.ZIndex = 7
+        profileRow.ZIndex = 12
         profileRow.Parent = profileCard.Container
 
         local avatar = Instance.new("ImageLabel")
@@ -5874,7 +5854,7 @@ __modules["Hub"] = function()
         avatar.Position = UDim2.fromOffset(0, 2)
         avatar.BackgroundColor3 = Color3.fromRGB(30, 36, 48)
         avatar.BorderSizePixel = 0
-        avatar.ZIndex = 8
+        avatar.ZIndex = 13
         avatar.Parent = profileRow
 
         local avCorner = Instance.new("UICorner")
@@ -5908,7 +5888,7 @@ __modules["Hub"] = function()
         helloLbl.Text = "Welcome, " .. localPlayer.DisplayName
         helloLbl.TextSize = 16
         helloLbl.TextXAlignment = Enum.TextXAlignment.Left
-        helloLbl.ZIndex = 8
+        helloLbl.ZIndex = 13
         helloLbl.Parent = profileRow
 
         local metaLbl = Instance.new("TextLabel")
@@ -5920,7 +5900,7 @@ __modules["Hub"] = function()
         metaLbl.TextSize = 11
         metaLbl.TextXAlignment = Enum.TextXAlignment.Left
         metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
-        metaLbl.ZIndex = 8
+        metaLbl.ZIndex = 13
         metaLbl.Parent = profileRow
 
         local unsubProfile = Theme.Subscribe(function(_, pal)
@@ -6393,7 +6373,7 @@ __modules["Hub"] = function()
         stageBox.ClipsDescendants = true
         stageBox.BorderSizePixel = 0
         stageBox.LayoutOrder = 2
-        stageBox.ZIndex = 7
+        stageBox.ZIndex = 12
         stageBox.Parent = lensStageCard.Container
 
         local stageCorner = Instance.new("UICorner")
@@ -6407,7 +6387,7 @@ __modules["Hub"] = function()
         ribbon.Position = UDim2.fromScale(0.5, 0.52)
         ribbon.Rotation = -11
         ribbon.BorderSizePixel = 0
-        ribbon.ZIndex = 8
+        ribbon.ZIndex = 13
         ribbon.Parent = stageBox
         local ribGrad = Instance.new("UIGradient")
         ribGrad.Color = ColorSequence.new({
@@ -6422,13 +6402,13 @@ __modules["Hub"] = function()
             Parent = stageBox,
             Role = "Lens",
             Radius = 26,
-            Acrylic = true,
+            Acrylic = false,
             Shadow = true,
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
             Size = UDim2.fromOffset(170, 82),
             StrokeThickness = 1.25,
-            ZIndex = 10,
+            ZIndex = 15,
         })
 
         local dragLbl = Instance.new("TextLabel")
@@ -6438,7 +6418,7 @@ __modules["Hub"] = function()
         dragLbl.Text = "Drag me"
         dragLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
         dragLbl.TextSize = 14
-        dragLbl.ZIndex = 12
+        dragLbl.ZIndex = 17
         dragLbl.Parent = dragLens
 
         -- Dragging constrained smoothly inside stageBox (single-touch tracked + scroll-locked for mobile)
@@ -6585,8 +6565,8 @@ __modules["Hub"] = function()
         })
         opticalCard:AddDivider()
         opticalCard:AddToggle({
-            Title = "Per-Panel Acrylic Refraction",
-            Description = "Mounts camera-locked Glass panes behind cards via DepthOfField (Graphics >= 8).",
+            Title = "3D Acrylic Window Pane (Experimental)",
+            Description = "Optional 3D Glass brick behind the window (Graphics >= 8; sharp rectangular edge).",
             Icon = "spark",
             IconColor = Theme.Accents.Purple,
             Default = Theme.State.AcrylicBlur,
