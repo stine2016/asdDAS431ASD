@@ -4601,10 +4601,10 @@ __modules["Window"] = function()
         local titleText = opts.Title or "Reconnect Hub"
         local subtitleText = opts.Subtitle or "Liquid Glass"
         local toggleKey = opts.ToggleKey or Enum.KeyCode.RightShift
-        local desktopW = opts.Width or 780
-        local desktopH = opts.Height or 500
-        local sidebarW = opts.SidebarWidth or 198
-        local headerH = 48
+        local desktopW = opts.Width or 640
+        local desktopH = opts.Height or 420
+        local sidebarW = opts.SidebarWidth or 178
+        local headerH = Services.IsMobile() and 42 or 46
 
         if opts.Preset then
             Theme.ApplyPreset(opts.Preset)
@@ -4784,16 +4784,18 @@ __modules["Window"] = function()
         wbLayout.FillDirection = Enum.FillDirection.Horizontal
         wbLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
         wbLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        wbLayout.SortOrder = Enum.SortOrder.LayoutOrder
         wbLayout.Padding = UDim.new(0, 7)
         wbLayout.Parent = winBtns
 
-        local function makeCircleBtn(iconName, onClick)
+        local function makeCircleBtn(iconName, order, onClick)
             local circle, circleRec = Glass.CreateSurface({
                 Name = "WinBtn_" .. iconName,
                 Parent = winBtns,
                 Role = "Control",
                 Pill = true,
-                Size = UDim2.fromOffset(30, 30),
+                Size = UDim2.fromOffset(28, 28),
+                LayoutOrder = order,
                 ZIndex = 15,
             })
             local ic = Icons.Create(circle, iconName, 12, Color3.new(1, 1, 1))
@@ -4851,33 +4853,32 @@ __modules["Window"] = function()
         drawerScrim.ZIndex = 24
         drawerScrim.Parent = bodyArea
 
-        -- Connected Left Sidebar Pane (subtle darker frosted tint inside the unified glass window)
+        -- Connected Left Sidebar Pane (concentric inner rounded card: R_inner = R_outer - 6px -> ZERO corner poke-out!)
         local sidebar = Instance.new("Frame")
         sidebar.Name = "SidebarPane"
         sidebar.BorderSizePixel = 0
-        sidebar.Position = UDim2.fromOffset(0, 0)
-        sidebar.Size = UDim2.new(0, sidebarW, 1, 0)
+        sidebar.Position = UDim2.fromOffset(6, 6)
+        sidebar.Size = UDim2.new(0, sidebarW - 8, 1, -12)
         sidebar.ClipsDescendants = true
         sidebar.ZIndex = 28
         sidebar.Parent = bodyArea
 
-        -- Vertical 1px glass separator on right edge of sidebar
-        local sideDivider = Instance.new("Frame")
-        sideDivider.Name = "SidebarDivider"
-        sideDivider.AnchorPoint = Vector2.new(1, 0)
-        sideDivider.Position = UDim2.new(1, 0, 0, 0)
-        sideDivider.Size = UDim2.new(0, 1, 1, 0)
-        sideDivider.BorderSizePixel = 0
-        sideDivider.ZIndex = 30
-        sideDivider.Parent = sidebar
+        local sideCorner = Instance.new("UICorner")
+        sideCorner.CornerRadius = UDim.new(0, math.max(8, Theme.State.CornerRadius - 6))
+        sideCorner.Parent = sidebar
+
+        local sideStroke = Instance.new("UIStroke")
+        sideStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        sideStroke.Thickness = 1
+        sideStroke.Parent = sidebar
 
         -- Scrollable sidebar body so Nav tabs + Glass Material Footer NEVER clip on short phones
         local sideBody = Instance.new("ScrollingFrame")
         sideBody.Name = "SidebarBody"
         sideBody.BackgroundTransparency = 1
         sideBody.BorderSizePixel = 0
-        sideBody.Position = UDim2.fromOffset(10, 10)
-        sideBody.Size = UDim2.new(1, -21, 1, -18)
+        sideBody.Position = UDim2.fromOffset(8, 8)
+        sideBody.Size = UDim2.new(1, -16, 1, -16)
         sideBody.ScrollBarThickness = 2
         sideBody.ScrollBarImageTransparency = 0.72
         sideBody.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -5136,7 +5137,7 @@ __modules["Window"] = function()
 
         local drawerSpring = Spring.new(-sidebarW - 10, 380, 28, function(x)
             if isDrawerMode and sidebar and sidebar.Parent then
-                sidebar.Position = UDim2.fromOffset(x, 0)
+                sidebar.Position = UDim2.fromOffset(x, 6)
             end
         end)
 
@@ -5146,9 +5147,9 @@ __modules["Window"] = function()
             drawerScrim.Visible = drawerOpen
             if drawerOpen then
                 sidebar.Visible = true
-                drawerSpring:SetTarget(0)
+                drawerSpring:SetTarget(6)
             else
-                drawerSpring:SetTarget(-sidebarW - 10)
+                drawerSpring:SetTarget(-sidebarW - 16)
                 task.delay(0.24, function()
                     if isDrawerMode and not drawerOpen and sidebar and sidebar.Parent then
                         sidebar.Visible = false
@@ -5166,19 +5167,19 @@ __modules["Window"] = function()
 
         local function applyResponsiveLayout()
             local vp = Services.GetViewportSize()
-            local narrow = vp.X < 640
-            local shortLandscape = vp.Y < 460
-            -- Always stay cleanly below Roblox's 56px TopBar
+            local narrow = vp.X < 620
+            local isCompact = Services.IsMobile() or vp.Y < 500
+            -- Always stay cleanly below Roblox's TopBar & clear of bottom mobile thumbstick/jump buttons
             local topSafe = 58
-            local botSafe = 14
-            local availH = math.max(255, vp.Y - topSafe - botSafe)
+            local botSafe = isCompact and 22 or 18
+            local availH = math.max(230, vp.Y - topSafe - botSafe)
             local centerOffsetY = math.floor((topSafe - botSafe) * 0.5)
 
             isDrawerMode = narrow
 
             if narrow then
-                local targetW = math.clamp(vp.X - 24, 300, 580)
-                local targetH = math.clamp(availH, 280, 540)
+                local targetW = math.clamp(vp.X - 28, 290, 520)
+                local targetH = math.clamp(availH, 260, 480)
                 rootFrame.Size = UDim2.fromOffset(targetW, targetH)
                 rootFrame.Position = UDim2.new(0.5, 0, 0.5, centerOffsetY)
                 responsiveFactor = 1.0
@@ -5188,14 +5189,14 @@ __modules["Window"] = function()
                 pagesHolder.Position = UDim2.fromOffset(0, 0)
                 pagesHolder.Size = UDim2.fromScale(1, 1)
 
-                sidebar.Size = UDim2.new(0, math.min(216, targetW - 40), 1, 0)
+                sidebar.Size = UDim2.new(0, math.min(200, targetW - 44), 1, -12)
                 if not drawerOpen then
                     sidebar.Visible = false
-                    sidebar.Position = UDim2.fromOffset(-230, 0)
+                    sidebar.Position = UDim2.fromOffset(-220, 6)
                     drawerScrim.Visible = false
                 else
                     sidebar.Visible = true
-                    sidebar.Position = UDim2.fromOffset(0, 0)
+                    sidebar.Position = UDim2.fromOffset(6, 6)
                     drawerScrim.Visible = true
                 end
             else
@@ -5204,16 +5205,19 @@ __modules["Window"] = function()
                 menuCircle.Visible = false
                 resizeGrip.Visible = not Services.IsMobile()
 
-                local curSideW = shortLandscape and 178 or sidebarW
-                local targetW = math.clamp(math.min(desktopW, vp.X - 32), 540, 1080)
-                local targetH = math.clamp(math.min(desktopH, availH), 265, 740)
+                local curSideW = isCompact and 156 or sidebarW
+                local maxW = isCompact and math.min(desktopW, math.floor(vp.X * 0.74)) or math.min(desktopW, vp.X - 48)
+                local maxH = isCompact and math.min(325, availH) or math.min(desktopH, availH)
+                local targetW = math.clamp(maxW, 470, 1060)
+                local targetH = math.clamp(maxH, 240, 720)
+
                 rootFrame.Size = UDim2.fromOffset(targetW, targetH)
                 rootFrame.Position = UDim2.new(0.5, 0, 0.5, centerOffsetY)
                 responsiveFactor = 1.0
 
                 sidebar.Visible = true
-                sidebar.Position = UDim2.fromOffset(0, 0)
-                sidebar.Size = UDim2.new(0, curSideW, 1, 0)
+                sidebar.Position = UDim2.fromOffset(6, 6)
+                sidebar.Size = UDim2.new(0, curSideW - 8, 1, -12)
 
                 pagesHolder.Position = UDim2.fromOffset(curSideW, 0)
                 pagesHolder.Size = UDim2.new(1, -curSideW, 1, 0)
@@ -5343,11 +5347,11 @@ __modules["Window"] = function()
             end
         end)
 
-        makeCircleBtn("minimize", function()
+        makeCircleBtn("minimize", 1, function()
             windowApi:SetVisible(false)
         end)
 
-        makeCircleBtn("close", function()
+        makeCircleBtn("close", 2, function()
             windowApi:Alert({
                 Title = "Unload " .. titleText .. "?",
                 Message = "This will cleanly disconnect all scripts, remove backdrop blur, and unmount the CoreGui interface.",
@@ -5382,14 +5386,15 @@ __modules["Window"] = function()
 
         Controls.BindTheme(rootFrame, function(state, pal)
             shellClipCorner.CornerRadius = UDim.new(0, state.CornerRadius)
+            sideCorner.CornerRadius = UDim.new(0, math.max(8, state.CornerRadius - 6))
             brandBadge.BackgroundColor3 = state.Accent
             brandLbl.TextColor3 = pal.TextPrimary
             sepSlash.TextColor3 = pal.TextMuted
             pageTitleLbl.TextColor3 = pal.TextSecondary
             headerLine.BackgroundColor3 = pal.Divider
             headerLine.BackgroundTransparency = pal.DividerTrans
-            sideDivider.BackgroundColor3 = pal.Divider
-            sideDivider.BackgroundTransparency = pal.DividerTrans
+            sideStroke.Color = pal.Divider
+            sideStroke.Transparency = pal.DividerTrans
             appLabel.TextColor3 = pal.TextSecondary
             Icons.SetColor(menuIcon, pal.TextPrimary)
             resizeGrip.TextColor3 = pal.TextMuted
@@ -5715,9 +5720,9 @@ __modules["Hub"] = function()
             Appearance = (savedCfg and savedCfg.Appearance) or "Dark",
             Preset = (savedCfg and savedCfg.Preset) or "Regular",
             ToggleKey = Enum.KeyCode.RightShift,
-            Width = 800,
-            Height = 520,
-            SidebarWidth = 212,
+            Width = 640,
+            Height = 420,
+            SidebarWidth = 178,
         })
 
         local function saveConfig()
