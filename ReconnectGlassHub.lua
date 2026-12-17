@@ -2465,17 +2465,27 @@ __modules["Controls"] = function()
                 local bCorn = Instance.new("UICorner")
                 bCorn.CornerRadius = UDim.new(1, 0)
                 bCorn.Parent = badgeLbl
-            end
 
-            Controls.BindTheme(titleRow, function(state, pal)
-                titleLbl.TextColor3 = pal.TextPrimary
-                local acc = opts.BadgeColor or state.Accent
-                if headerIcon then Icons.SetColor(headerIcon, acc) end
-                if badgeLbl then
+                local bStroke = Instance.new("UIStroke")
+                bStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                bStroke.Thickness = 1
+                bStroke.Transparency = 0.68
+                bStroke.Parent = badgeLbl
+
+                Controls.BindTheme(titleRow, function(state, pal)
+                    titleLbl.TextColor3 = pal.TextPrimary
+                    local acc = opts.BadgeColor or state.Accent
+                    if headerIcon then Icons.SetColor(headerIcon, acc) end
                     badgeLbl.BackgroundColor3 = acc
-                    badgeLbl.TextColor3 = acc
-                end
-            end)
+                    badgeLbl.TextColor3 = pal.Mode == "Light" and acc:Lerp(Color3.new(0, 0, 0), 0.38) or acc:Lerp(Color3.new(1, 1, 1), 0.28)
+                    bStroke.Color = acc
+                end)
+            else
+                Controls.BindTheme(titleRow, function(state, pal)
+                    titleLbl.TextColor3 = pal.TextPrimary
+                    if headerIcon then Icons.SetColor(headerIcon, opts.BadgeColor or state.Accent) end
+                end)
+            end
 
             if opts.Subtitle then
                 local subLbl = Instance.new("TextLabel")
@@ -2539,14 +2549,30 @@ __modules["Controls"] = function()
         local customTextColor = opts.TextColor   -- nil = automatic high-contrast foreground
         local customBorderColor = opts.BorderColor
         local iconSize = opts.Size == "Small" and 13 or 15
+        local hPad = opts.IconOnly and 10 or (opts.Size == "Small" and 12 or 15)
+        local textSizePx = opts.Size == "Small" and 12 or (opts.Size == "Large" and 14 or 13)
+        local curText = (opts.Text and opts.Text ~= "") and tostring(opts.Text) or ""
+        local hasIcon = opts.Icon ~= nil
+
+        local function computeAutoWidth()
+            if opts.Width then return opts.Width end
+            local w = hPad * 2
+            if hasIcon then w = w + iconSize end
+            if curText ~= "" then
+                local ok, sz = pcall(function()
+                    return Services.TextService:GetTextSize(curText, textSizePx, Enum.Font.GothamSemibold, Vector2.new(800, height))
+                end)
+                local tw = (ok and sz and sz.X > 0) and math.ceil(sz.X) or math.ceil(#curText * textSizePx * 0.62)
+                if hasIcon then w = w + 7 end
+                w = w + tw + 4
+            end
+            return math.max(height, w)
+        end
 
         local holder = Instance.new("Frame")
         holder.Name = "Btn_" .. tostring(opts.Text or opts.Icon or "Action")
         holder.BackgroundTransparency = 1
-        holder.Size = opts.FullWidth and UDim2.new(1, 0, 0, height) or UDim2.new(0, opts.Width or 0, 0, height)
-        if not opts.FullWidth and not opts.Width then
-            holder.AutomaticSize = Enum.AutomaticSize.X
-        end
+        holder.Size = opts.FullWidth and UDim2.new(1, 0, 0, height) or UDim2.fromOffset(computeAutoWidth(), height)
         holder.LayoutOrder = opts.LayoutOrder or 0
         holder.ZIndex = opts.ZIndex or (parent and parent.ZIndex + 1 or 6)
         holder.Parent = parent
@@ -2556,8 +2582,7 @@ __modules["Controls"] = function()
             Parent = holder,
             Role = curStyle == "Clear" and "Lens" or "Pill",
             Pill = true,
-            Size = opts.FullWidth and UDim2.fromScale(1, 1) or UDim2.new(0, opts.Width or 0, 1, 0),
-            AutomaticSize = (not opts.FullWidth and not opts.Width) and Enum.AutomaticSize.X or Enum.AutomaticSize.None,
+            Size = UDim2.fromScale(1, 1),
             ZIndex = holder.ZIndex,
         })
 
@@ -2568,13 +2593,11 @@ __modules["Controls"] = function()
         local inner = Instance.new("Frame")
         inner.Name = "Inner"
         inner.BackgroundTransparency = 1
-        inner.Size = opts.FullWidth and UDim2.fromScale(1, 1) or UDim2.new(0, 0, 1, 0)
-        inner.AutomaticSize = opts.FullWidth and Enum.AutomaticSize.None or Enum.AutomaticSize.X
+        inner.Size = UDim2.fromScale(1, 1)
         inner.ZIndex = btnFrame.ZIndex + 2
         inner.Parent = btnFrame
 
         local pad = Instance.new("UIPadding")
-        local hPad = opts.IconOnly and 10 or (opts.Size == "Small" and 12 or 16)
         pad.PaddingLeft = UDim.new(0, hPad)
         pad.PaddingRight = UDim.new(0, hPad)
         pad.Parent = inner
@@ -2590,21 +2613,21 @@ __modules["Controls"] = function()
         local iconObj = nil
         local textLbl = nil
 
-        if opts.Icon then
+        if hasIcon then
             iconObj = Icons.Create(inner, opts.Icon, iconSize, Color3.new(1, 1, 1))
             iconObj.LayoutOrder = 1
             iconObj.ZIndex = inner.ZIndex
         end
 
-        if opts.Text and opts.Text ~= "" then
+        if curText ~= "" then
             textLbl = Instance.new("TextLabel")
             textLbl.Name = "Label"
             textLbl.BackgroundTransparency = 1
             textLbl.Size = UDim2.new(0, 0, 1, 0)
             textLbl.AutomaticSize = Enum.AutomaticSize.X
             textLbl.Font = Enum.Font.GothamSemibold
-            textLbl.Text = opts.Text
-            textLbl.TextSize = opts.Size == "Small" and 12 or (opts.Size == "Large" and 14 or 13)
+            textLbl.Text = curText
+            textLbl.TextSize = textSizePx
             textLbl.LayoutOrder = 2
             textLbl.ZIndex = inner.ZIndex
             textLbl.Parent = inner
@@ -2733,7 +2756,11 @@ __modules["Controls"] = function()
         }
 
         function btnApi:SetText(txt)
-            if textLbl then textLbl.Text = tostring(txt) end
+            curText = tostring(txt or "")
+            if textLbl then textLbl.Text = curText end
+            if not opts.FullWidth and not opts.Width then
+                holder.Size = UDim2.fromOffset(computeAutoWidth(), height)
+            end
         end
 
         function btnApi:SetColor(col)
@@ -2761,10 +2788,14 @@ __modules["Controls"] = function()
                 iconObj:Destroy()
                 iconObj = nil
             end
+            hasIcon = iconName ~= nil
             if iconName then
                 iconObj = Icons.Create(inner, iconName, iconSize, Color3.new(1, 1, 1))
                 iconObj.LayoutOrder = 1
                 iconObj.ZIndex = inner.ZIndex
+            end
+            if not opts.FullWidth and not opts.Width then
+                holder.Size = UDim2.fromOffset(computeAutoWidth(), height)
             end
             syncColors()
         end
@@ -2786,8 +2817,7 @@ __modules["Controls"] = function()
             Pill = true,
             CustomColor = opts.Color,
             TransparencyOverride = opts.Color and 0.42 or nil,
-            Size = opts.FullWidth and UDim2.new(1, 0, 0, height) or UDim2.new(0, 0, 0, height),
-            AutomaticSize = opts.FullWidth and Enum.AutomaticSize.None or Enum.AutomaticSize.X,
+            Size = opts.FullWidth and UDim2.new(1, 0, 0, height) or UDim2.fromOffset(120, height),
             LayoutOrder = opts.LayoutOrder or 0,
             ZIndex = opts.ZIndex or (parent and parent.ZIndex + 1 or 6),
         })
@@ -2799,6 +2829,19 @@ __modules["Controls"] = function()
         inner.AutomaticSize = opts.FullWidth and Enum.AutomaticSize.None or Enum.AutomaticSize.X
         inner.ZIndex = groupFrame.ZIndex + 2
         inner.Parent = groupFrame
+
+        if not opts.FullWidth then
+            local function syncGroupW()
+                if groupFrame and groupFrame.Parent and inner and inner.Parent then
+                    local w = math.max(60, math.ceil(inner.AbsoluteSize.X))
+                    if groupFrame.Size.X.Offset ~= w then
+                        groupFrame.Size = UDim2.fromOffset(w, height)
+                    end
+                end
+            end
+            inner:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncGroupW)
+            task.defer(syncGroupW)
+        end
 
         local row = Instance.new("UIListLayout")
         row.FillDirection = Enum.FillDirection.Horizontal
@@ -3460,10 +3503,14 @@ __modules["Controls"] = function()
         local function syncVisuals(state, pal)
             if pal.Mode == "Light" then
                 pill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-                pill.BackgroundTransparency = 0.08
+                pill.BackgroundTransparency = 0.06
+                pillStroke.Color = Color3.fromRGB(165, 178, 198)
+                pillStroke.Transparency = 0.62
             else
-                pill.BackgroundColor3 = pal.PillActiveBg
-                pill.BackgroundTransparency = 0.42
+                pill.BackgroundColor3 = pal.PillActiveBg:Lerp(state.Accent, 0.14)
+                pill.BackgroundTransparency = 0.56
+                pillStroke.Color = Color3.fromRGB(255, 255, 255)
+                pillStroke.Transparency = 0.68
             end
             for i, lbl in ipairs(labels) do
                 lbl.TextColor3 = (i == selectedIdx) and pal.TextPrimary or pal.TextSecondary
@@ -3477,8 +3524,8 @@ __modules["Controls"] = function()
             -- Lift slightly into clear glass blob while moving
             local speed = math.clamp(math.abs(vel) * 0.14, 0, 0.35)
             local pal = Theme.GetPalette()
-            local baseTrans = pal.Mode == "Light" and 0.08 or 0.42
-            pill.BackgroundTransparency = math.clamp(baseTrans + speed, 0.05, 0.78)
+            local baseTrans = pal.Mode == "Light" and 0.06 or 0.56
+            pill.BackgroundTransparency = math.clamp(baseTrans + speed, 0.05, 0.82)
         end)
 
         local api = {}
@@ -3567,11 +3614,12 @@ __modules["Controls"] = function()
         local titleLbl = Instance.new("TextLabel")
         titleLbl.BackgroundTransparency = 1
         titleLbl.Position = UDim2.fromOffset(leftOffset, 0)
-        titleLbl.Size = UDim2.new(1, -(leftOffset + 135), 1, 0)
+        titleLbl.Size = UDim2.new(1, -(leftOffset + 152), 1, 0)
         titleLbl.Font = Enum.Font.GothamMedium
         titleLbl.Text = opts.Title or "Value"
         titleLbl.TextSize = 13
         titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+        titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
         titleLbl.ZIndex = row.ZIndex + 1
         titleLbl.Parent = row
 
@@ -3579,7 +3627,7 @@ __modules["Controls"] = function()
         readLbl.BackgroundTransparency = 1
         readLbl.AnchorPoint = Vector2.new(1, 0.5)
         readLbl.Position = UDim2.new(1, -86, 0.5, 0)
-        readLbl.Size = UDim2.fromOffset(48, 22)
+        readLbl.Size = UDim2.fromOffset(64, 22)
         readLbl.Font = Enum.Font.GothamSemibold
         readLbl.Text = tostring(val) .. suffix
         readLbl.TextSize = 12
@@ -4057,14 +4105,21 @@ __modules["Inputs"] = function()
 
         textBox.Focused:Connect(function()
             if record.stroke then
-                record.stroke.Thickness = Theme.State.RimThickness + 0.55
+                record.stroke.Thickness = 1.45
+                record.stroke.Color = Theme.State.Accent
             end
+            if record.rimGrad then
+                record.rimGrad.Transparency = NumberSequence.new(0.28)
+            end
+            Icons.SetColor(searchIcon, Theme.State.Accent)
         end)
 
         textBox.FocusLost:Connect(function()
             if record.stroke then
-                record.stroke.Thickness = Theme.State.RimThickness
+                record.stroke.Color = Color3.fromRGB(255, 255, 255)
             end
+            Glass._applySurfaceStyle(record)
+            Icons.SetColor(searchIcon, Theme.GetPalette().TextMuted)
         end)
 
         textBox:GetPropertyChangedSignal("Text"):Connect(function()
@@ -4152,14 +4207,19 @@ __modules["Inputs"] = function()
 
         tb.Focused:Connect(function()
             if record.stroke then
-                record.stroke.Thickness = Theme.State.RimThickness + 0.55
+                record.stroke.Thickness = 1.45
+                record.stroke.Color = Theme.State.Accent
+            end
+            if record.rimGrad then
+                record.rimGrad.Transparency = NumberSequence.new(0.28)
             end
         end)
 
         tb.FocusLost:Connect(function(enterPressed)
             if record.stroke then
-                record.stroke.Thickness = Theme.State.RimThickness
+                record.stroke.Color = Color3.fromRGB(255, 255, 255)
             end
+            Glass._applySurfaceStyle(record)
             if opts.OnSubmit and (enterPressed or not multi) then
                 task.spawn(opts.OnSubmit, tb.Text, enterPressed)
             end
@@ -4211,7 +4271,7 @@ __modules["Inputs"] = function()
         end
 
         local triggerH = compact and 30 or 34
-        local trigger = Glass.CreateSurface({
+        local trigger, triggerRec = Glass.CreateSurface({
             Name = "Trigger",
             Parent = wrap,
             Role = "Control",
@@ -4341,7 +4401,7 @@ __modules["Inputs"] = function()
                 Shadow = true,
                 Position = UDim2.fromOffset(posX, posY),
                 Size = UDim2.fromOffset(menuW, menuH),
-                ClipsDescendants = true,
+                ClipsDescendants = false,
                 ZIndex = 210,
             })
             openPopover = pop
@@ -4405,6 +4465,7 @@ __modules["Inputs"] = function()
                 lbl.TextColor3 = pal.TextPrimary
                 lbl.TextSize = 12
                 lbl.TextXAlignment = Enum.TextXAlignment.Left
+                lbl.TextTruncate = Enum.TextTruncate.AtEnd
                 lbl.ZIndex = 215
                 lbl.Parent = itemBtn
 
@@ -4428,6 +4489,9 @@ __modules["Inputs"] = function()
             end
         end
 
+        hit.MouseEnter:Connect(function()
+            Glass.PlaySweep(triggerRec)
+        end)
         hit.Activated:Connect(openMenu)
         wrap.Destroying:Connect(closeMenu)
 
@@ -4468,6 +4532,7 @@ __modules["Inputs"] = function()
         titleLbl.Text = opts.Title or "Keybind"
         titleLbl.TextSize = 13
         titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+        titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
         titleLbl.ZIndex = row.ZIndex + 1
         titleLbl.Parent = row
 
@@ -4563,11 +4628,12 @@ __modules["Inputs"] = function()
 
         local titleLbl = Instance.new("TextLabel")
         titleLbl.BackgroundTransparency = 1
-        titleLbl.Size = UDim2.new(0.45, 0, 1, 0)
+        titleLbl.Size = UDim2.new(0.44, 0, 1, 0)
         titleLbl.Font = Enum.Font.GothamMedium
         titleLbl.Text = opts.Title or "Accent Color"
         titleLbl.TextSize = 13
         titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+        titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
         titleLbl.ZIndex = row.ZIndex + 1
         titleLbl.Parent = row
 
@@ -4575,7 +4641,7 @@ __modules["Inputs"] = function()
         swatchRow.BackgroundTransparency = 1
         swatchRow.AnchorPoint = Vector2.new(1, 0.5)
         swatchRow.Position = UDim2.new(1, 0, 0.5, 0)
-        swatchRow.Size = UDim2.new(0.55, 0, 0, 24)
+        swatchRow.Size = UDim2.new(0.56, 0, 0, 24)
         swatchRow.ZIndex = row.ZIndex + 1
         swatchRow.Parent = row
 
@@ -4583,17 +4649,20 @@ __modules["Inputs"] = function()
         layout.FillDirection = Enum.FillDirection.Horizontal
         layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
         layout.VerticalAlignment = Enum.VerticalAlignment.Center
+        layout.SortOrder = Enum.SortOrder.LayoutOrder
         layout.Padding = UDim.new(0, 7)
         layout.Parent = swatchRow
 
         local strokes = {}
         local function refreshSelected()
+            local isLight = Theme.GetPalette().Mode == "Light"
             for idx, col in ipairs(swatches) do
                 local st = strokes[idx]
                 if st then
                     local isSel = (math.abs(col.R - currentColor.R) < 0.02 and math.abs(col.G - currentColor.G) < 0.02 and math.abs(col.B - currentColor.B) < 0.02)
+                    st.Color = (isSel and isLight) and Color3.fromRGB(24, 30, 42) or Color3.fromRGB(255, 255, 255)
                     st.Thickness = isSel and 2.4 or 1
-                    st.Transparency = isSel and 0.05 or 0.65
+                    st.Transparency = isSel and 0.08 or 0.65
                 end
             end
         end
@@ -4606,6 +4675,7 @@ __modules["Inputs"] = function()
             dot.BorderSizePixel = 0
             dot.Text = ""
             dot.AutoButtonColor = false
+            dot.LayoutOrder = idx
             dot.ZIndex = row.ZIndex + 2
             dot.Parent = swatchRow
 
@@ -4632,9 +4702,8 @@ __modules["Inputs"] = function()
 
         Controls.BindTheme(row, function(_, pal)
             titleLbl.TextColor3 = pal.TextPrimary
+            refreshSelected()
         end)
-
-        refreshSelected()
 
         return {
             Instance = row,
@@ -4670,21 +4739,28 @@ __modules["Feedback"] = function()
     -- ============================================================
     function Feedback.CreateToastManager(overlayRoot)
         local vp = Services.GetViewportSize()
-        local toastW = math.min(310, math.max(220, vp.X - 24))
+        local isMob = Services.IsMobile()
+        local toastW = math.min(310, math.max(220, vp.X - 28))
         local stack = Instance.new("Frame")
         stack.Name = "ToastStack"
         stack.BackgroundTransparency = 1
-        stack.AnchorPoint = Vector2.new(1, 1)
-        stack.Position = UDim2.new(1, -14, 1, -14)
-        stack.Size = UDim2.fromOffset(toastW, 420)
+        if isMob then
+            -- Top-center on mobile so notifications NEVER cover the jump button or thumbstick!
+            stack.AnchorPoint = Vector2.new(0.5, 0)
+            stack.Position = UDim2.new(0.5, 0, 0, 56)
+        else
+            stack.AnchorPoint = Vector2.new(1, 1)
+            stack.Position = UDim2.new(1, -14, 1, -14)
+        end
+        stack.Size = UDim2.fromOffset(toastW, 380)
         stack.ZIndex = 240
         stack.Parent = overlayRoot
 
         local layout = Instance.new("UIListLayout")
         layout.SortOrder = Enum.SortOrder.LayoutOrder
-        layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
-        layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-        layout.Padding = UDim.new(0, 10)
+        layout.VerticalAlignment = isMob and Enum.VerticalAlignment.Top or Enum.VerticalAlignment.Bottom
+        layout.HorizontalAlignment = isMob and Enum.HorizontalAlignment.Center or Enum.HorizontalAlignment.Right
+        layout.Padding = UDim.new(0, 8)
         layout.Parent = stack
 
         local orderCounter = 0
@@ -4725,8 +4801,8 @@ __modules["Feedback"] = function()
                 Acrylic = false,
                 Shadow = true,
                 Size = UDim2.fromScale(1, 1),
-                Position = UDim2.fromOffset(36, 0),
-                ClipsDescendants = true,
+                Position = isMob and UDim2.fromOffset(0, -24) or UDim2.fromOffset(36, 0),
+                ClipsDescendants = false,
                 ZIndex = 244,
             })
 
@@ -4782,9 +4858,10 @@ __modules["Feedback"] = function()
                 msgLbl.TextColor3 = pal.TextSecondary
             end)
 
-            local slideSpring = Spring.new(36, 360, 26, function(x)
+            local dismissed = false
+            local slideSpring = Spring.new(isMob and -24 or 36, 360, 26, function(v)
                 if toast and toast.Parent then
-                    toast.Position = UDim2.fromOffset(x, 0)
+                    toast.Position = isMob and UDim2.fromOffset(0, v) or UDim2.fromOffset(v, 0)
                 end
             end)
             local scaleSpring = Spring.new(0.92, 360, 26, function(s)
@@ -4792,6 +4869,35 @@ __modules["Feedback"] = function()
                     scaleObj.Scale = s
                 end
             end)
+
+            local function dismissToast()
+                if dismissed then return end
+                dismissed = true
+                if not holder or not holder.Parent then
+                    slideSpring:Destroy()
+                    scaleSpring:Destroy()
+                    return
+                end
+                slideSpring:SetTarget(isMob and -28 or 48)
+                scaleSpring:SetTarget(0.88)
+                task.delay(0.22, function()
+                    slideSpring:Destroy()
+                    scaleSpring:Destroy()
+                    if holder and holder.Parent then
+                        holder:Destroy()
+                    end
+                end)
+            end
+
+            -- Tap anywhere on toast to dismiss early
+            local tapDismiss = Instance.new("TextButton")
+            tapDismiss.BackgroundTransparency = 1
+            tapDismiss.Size = UDim2.fromScale(1, 1)
+            tapDismiss.Text = ""
+            tapDismiss.AutoButtonColor = false
+            tapDismiss.ZIndex = 249
+            tapDismiss.Parent = toast
+            tapDismiss.Activated:Connect(dismissToast)
 
             slideSpring:SetTarget(0)
             scaleSpring:SetTarget(1)
@@ -4804,17 +4910,7 @@ __modules["Feedback"] = function()
             )
             tween:Play()
 
-            task.delay(duration, function()
-                if not holder or not holder.Parent then return end
-                slideSpring:SetTarget(48)
-                scaleSpring:SetTarget(0.88)
-                task.wait(0.24)
-                slideSpring:Destroy()
-                scaleSpring:Destroy()
-                if holder and holder.Parent then
-                    holder:Destroy()
-                end
-            end)
+            task.delay(duration, dismissToast)
         end
 
         return manager
@@ -4912,6 +5008,7 @@ __modules["Feedback"] = function()
         btnLayout.FillDirection = Enum.FillDirection.Horizontal
         btnLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
         btnLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        btnLayout.SortOrder = Enum.SortOrder.LayoutOrder
         btnLayout.Padding = UDim.new(0, 8)
         btnLayout.Parent = btnRow
 
@@ -4934,6 +5031,7 @@ __modules["Feedback"] = function()
                 Text = opts.CancelText or "Cancel",
                 Style = "Regular",
                 Height = 32,
+                LayoutOrder = 1,
                 ZIndex = 270,
                 Callback = function()
                     dismiss()
@@ -4947,6 +5045,7 @@ __modules["Feedback"] = function()
             Style = "Prominent",
             Color = opts.Destructive and Theme.Accents.Red or Theme.State.Accent,
             Height = 32,
+            LayoutOrder = 2,
             ZIndex = 270,
             Callback = function()
                 dismiss()
@@ -5100,14 +5199,11 @@ __modules["Feedback"] = function()
         headerBtn.ZIndex = card.ZIndex + 2
         headerBtn.Parent = inner
 
-        local chev = Instance.new("TextLabel")
-        chev.BackgroundTransparency = 1
-        chev.Size = UDim2.fromOffset(16, 22)
-        chev.Font = Enum.Font.GothamBold
-        chev.Text = expanded and "v" or ">"
-        chev.TextSize = 13
+        local chev = Icons.Create(headerBtn, "chevron-right", 13, Color3.new(1, 1, 1))
+        chev.AnchorPoint = Vector2.new(0, 0.5)
+        chev.Position = UDim2.new(0, 0, 0.5, 0)
+        chev.Rotation = expanded and 90 or 0
         chev.ZIndex = headerBtn.ZIndex + 1
-        chev.Parent = headerBtn
 
         local titleLbl = Instance.new("TextLabel")
         titleLbl.BackgroundTransparency = 1
@@ -5117,6 +5213,7 @@ __modules["Feedback"] = function()
         titleLbl.Text = tostring(opts.Title or "Section")
         titleLbl.TextSize = 13
         titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+        titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
         titleLbl.ZIndex = headerBtn.ZIndex + 1
         titleLbl.Parent = headerBtn
 
@@ -5135,15 +5232,25 @@ __modules["Feedback"] = function()
         bodyLayout.Padding = UDim.new(0, 10)
         bodyLayout.Parent = body
 
+        local chevSpring = Spring.new(expanded and 90 or 0, 380, 26, function(deg)
+            if chev and chev.Parent then
+                chev.Rotation = deg
+            end
+        end)
+
         Controls.BindTheme(card, function(_, pal)
             titleLbl.TextColor3 = pal.TextPrimary
-            chev.TextColor3 = pal.TextSecondary
+            Icons.SetColor(chev, pal.TextSecondary)
         end)
 
         headerBtn.Activated:Connect(function()
             expanded = not expanded
             body.Visible = expanded
-            chev.Text = expanded and "v" or ">"
+            chevSpring:SetTarget(expanded and 90 or 0)
+        end)
+
+        card.Destroying:Connect(function()
+            chevSpring:Destroy()
         end)
 
         return card, body
@@ -5218,22 +5325,34 @@ __modules["Feedback"] = function()
         nameLbl.ZIndex = topRow.ZIndex + 1
         nameLbl.Parent = topRow
 
-        -- Category pill
+        -- Category pill (auto-sized + crisp Light/Dark rim)
         local tag = Instance.new("TextLabel")
         tag.AnchorPoint = Vector2.new(1, 0.5)
         tag.Position = UDim2.new(1, -28, 0.5, 0)
-        tag.Size = UDim2.fromOffset(72, 20)
-        tag.Font = Enum.Font.GothamSemibold
+        tag.Size = UDim2.new(0, 0, 0, 20)
+        tag.AutomaticSize = Enum.AutomaticSize.X
+        tag.Font = Enum.Font.GothamBold
         tag.Text = tostring(opts.Category or "Utility")
         tag.TextSize = 10
-        tag.BackgroundTransparency = 0.80
+        tag.BackgroundTransparency = 0.82
         tag.BorderSizePixel = 0
         tag.ZIndex = topRow.ZIndex + 1
         tag.Parent = topRow
 
+        local tagPad = Instance.new("UIPadding")
+        tagPad.PaddingLeft = UDim.new(0, 9)
+        tagPad.PaddingRight = UDim.new(0, 9)
+        tagPad.Parent = tag
+
         local tagCorner = Instance.new("UICorner")
         tagCorner.CornerRadius = UDim.new(1, 0)
         tagCorner.Parent = tag
+
+        local tagStroke = Instance.new("UIStroke")
+        tagStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        tagStroke.Thickness = 1
+        tagStroke.Transparency = 0.68
+        tagStroke.Parent = tag
 
         local starBtn = Instance.new("TextButton")
         starBtn.AnchorPoint = Vector2.new(1, 0.5)
@@ -5245,7 +5364,7 @@ __modules["Feedback"] = function()
         starBtn.ZIndex = topRow.ZIndex + 2
         starBtn.Parent = topRow
 
-        local starIcon = Icons.Create(starBtn, "spark", 13, favorited and Theme.Accents.Orange or Theme.GetPalette().TextMuted)
+        local starIcon = Icons.Create(starBtn, "star", 13, favorited and Theme.Accents.Orange or Theme.GetPalette().TextMuted)
         starIcon.AnchorPoint = Vector2.new(0.5, 0.5)
         starIcon.Position = UDim2.fromScale(0.5, 0.5)
         starIcon.ZIndex = starBtn.ZIndex + 1
@@ -5273,6 +5392,7 @@ __modules["Feedback"] = function()
         local actLayout = Instance.new("UIListLayout")
         actLayout.FillDirection = Enum.FillDirection.Horizontal
         actLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        actLayout.SortOrder = Enum.SortOrder.LayoutOrder
         actLayout.Padding = UDim.new(0, 8)
         actLayout.Parent = actions
 
@@ -5281,6 +5401,7 @@ __modules["Feedback"] = function()
             Icon = "play",
             Style = "Prominent",
             Size = "Small",
+            LayoutOrder = 1,
             ZIndex = actions.ZIndex + 1,
             Callback = opts.OnExecute,
         })
@@ -5291,6 +5412,7 @@ __modules["Feedback"] = function()
                 Icon = "copy",
                 Style = "Regular",
                 Size = "Small",
+                LayoutOrder = 2,
                 ZIndex = actions.ZIndex + 1,
                 Callback = opts.OnCopy,
             })
@@ -5299,8 +5421,10 @@ __modules["Feedback"] = function()
         Controls.BindTheme(card, function(state, pal)
             nameLbl.TextColor3 = pal.TextPrimary
             descLbl.TextColor3 = pal.TextSecondary
-            tag.BackgroundColor3 = state.Accent
-            tag.TextColor3 = state.Accent
+            local col = opts.BadgeColor or state.Accent
+            tag.BackgroundColor3 = col
+            tag.TextColor3 = pal.Mode == "Light" and col:Lerp(Color3.new(0, 0, 0), 0.38) or col:Lerp(Color3.new(1, 1, 1), 0.28)
+            tagStroke.Color = col
             Icons.SetColor(starIcon, favorited and Theme.Accents.Orange or pal.TextMuted)
         end)
 
@@ -5473,6 +5597,7 @@ __modules["Window"] = function()
             layout.FillDirection = Enum.FillDirection.Horizontal
             pcall(function() layout.Wraps = true end)
             layout.VerticalAlignment = Enum.VerticalAlignment.Center
+            layout.SortOrder = Enum.SortOrder.LayoutOrder
             layout.Padding = UDim.new(0, opts.Spacing or 8)
             layout.Parent = row
 
@@ -5639,7 +5764,7 @@ __modules["Window"] = function()
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.new(0.5, 0, 0.46, 0),
             Size = UDim2.fromOffset(modalW, modalH),
-            ClipsDescendants = true,
+            ClipsDescendants = false,
             ZIndex = 244,
         })
 
@@ -6144,9 +6269,11 @@ __modules["Window"] = function()
             btn.MouseEnter:Connect(function()
                 Glass.PlaySweep(circleRec)
                 if hoverColor then
-                    circle.BackgroundColor3 = hoverColor
+                    local hc = (hoverColor == "accent") and Theme.State.Accent or hoverColor
+                    circle.BackgroundColor3 = hc
                     circle.BackgroundTransparency = 0.35
-                    Icons.SetColor(ic, Color3.new(1, 1, 1))
+                    local lum = 0.299 * hc.R + 0.587 * hc.G + 0.114 * hc.B
+                    Icons.SetColor(ic, lum > 0.72 and Color3.fromRGB(10, 16, 26) or Color3.new(1, 1, 1))
                 end
             end)
             btn.MouseLeave:Connect(function()
@@ -6397,20 +6524,39 @@ __modules["Window"] = function()
         pagesHolder.ZIndex = 8
         pagesHolder.Parent = bodyArea
 
-        -- Desktop resize grip in bottom-right corner of the unified window
+        -- Desktop resize grip in bottom-right corner (clean subtle 2-line diagonal handle)
         local resizeGrip = Instance.new("TextButton")
         resizeGrip.Name = "ResizeGrip"
         resizeGrip.AnchorPoint = Vector2.new(1, 1)
-        resizeGrip.Position = UDim2.new(1, -4, 1, -4)
-        resizeGrip.Size = UDim2.fromOffset(22, 22)
+        resizeGrip.Position = UDim2.new(1, -6, 1, -6)
+        resizeGrip.Size = UDim2.fromOffset(18, 18)
         resizeGrip.BackgroundTransparency = 1
         resizeGrip.AutoButtonColor = false
-        resizeGrip.Font = Enum.Font.GothamBold
-        resizeGrip.Text = "//"
-        resizeGrip.TextSize = 10
-        resizeGrip.TextTransparency = 0.58
+        resizeGrip.Text = ""
         resizeGrip.ZIndex = 20
         resizeGrip.Parent = shellClip
+
+        local gripLineA = Instance.new("Frame")
+        gripLineA.AnchorPoint = Vector2.new(0.5, 0.5)
+        gripLineA.Position = UDim2.fromOffset(10, 10)
+        gripLineA.Size = UDim2.fromOffset(11, 1.5)
+        gripLineA.Rotation = -45
+        gripLineA.BackgroundTransparency = 0.55
+        gripLineA.BorderSizePixel = 0
+        gripLineA.ZIndex = 21
+        gripLineA.Parent = resizeGrip
+        Instance.new("UICorner", gripLineA).CornerRadius = UDim.new(1, 0)
+
+        local gripLineB = Instance.new("Frame")
+        gripLineB.AnchorPoint = Vector2.new(0.5, 0.5)
+        gripLineB.Position = UDim2.fromOffset(13, 13)
+        gripLineB.Size = UDim2.fromOffset(6, 1.5)
+        gripLineB.Rotation = -45
+        gripLineB.BackgroundTransparency = 0.55
+        gripLineB.BorderSizePixel = 0
+        gripLineB.ZIndex = 21
+        gripLineB.Parent = resizeGrip
+        Instance.new("UICorner", gripLineB).CornerRadius = UDim.new(1, 0)
 
         -- ============================================================
         -- FLOATING LIQUID GLASS OPEN PILL (When minimized — Mobile & PC)
@@ -6800,7 +6946,7 @@ __modules["Window"] = function()
         -- 1. Quick Search / Command Palette button
         makeCircleBtn("search", 1, function()
             windowApi:OpenSearch()
-        end, Theme.State.Accent)
+        end, "accent")
 
         -- 2. Quick 1-Tap Dark / Light Theme Toggle button
         do
@@ -6909,7 +7055,8 @@ __modules["Window"] = function()
             sideStroke.Transparency = pal.DividerTrans
             appLabel.TextColor3 = pal.TextSecondary
             Icons.SetColor(menuIcon, pal.TextPrimary)
-            resizeGrip.TextColor3 = pal.TextMuted
+            gripLineA.BackgroundColor3 = pal.TextMuted
+            gripLineB.BackgroundColor3 = pal.TextMuted
             miniLabel.TextColor3 = pal.TextPrimary
             Icons.SetColor(miniIcon, state.Accent)
 
@@ -7813,9 +7960,14 @@ __modules["Hub"] = function()
                 if helloLbl and helloLbl.Parent then helloLbl.TextColor3 = pal.TextPrimary end
                 if metaLbl and metaLbl.Parent then metaLbl.TextColor3 = pal.TextSecondary end
                 if avStroke and avStroke.Parent then avStroke.Color = state.Accent end
+                if avDotSt and avDotSt.Parent then avDotSt.Color = pal.CardBg end
+                if spLbl and spLbl.Parent then
+                    spLbl.TextColor3 = pal.Mode == "Light" and Color3.fromRGB(22, 138, 56) or Theme.Accents.Green
+                end
             end)
             helloLbl.TextColor3 = Theme.GetPalette().TextPrimary
             metaLbl.TextColor3 = Theme.GetPalette().TextSecondary
+            avDotSt.Color = Theme.GetPalette().CardBg
             Window:OnCleanup(unsubProfile)
         end
 
@@ -8327,6 +8479,7 @@ __modules["Hub"] = function()
         local fpsCard = WorldTab:AddCard({
             Title = "Frame Rate Cap",
             Subtitle = "Requires executor setfpscap() support.",
+            Icon = "activity",
         })
         fpsCard:AddStepper({
             Title = "Target FPS Cap",
@@ -8373,6 +8526,13 @@ __modules["Hub"] = function()
         local stageCorner = Instance.new("UICorner")
         stageCorner.CornerRadius = UDim.new(0, 14)
         stageCorner.Parent = stageBox
+
+        local stageStroke = Instance.new("UIStroke")
+        stageStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        stageStroke.Color = Color3.fromRGB(255, 255, 255)
+        stageStroke.Thickness = 1
+        stageStroke.Transparency = 0.78
+        stageStroke.Parent = stageBox
 
         -- Decorative aurora ribbon stripe behind the lens so refraction/transparency pops
         local ribbon = Instance.new("Frame")
@@ -8662,7 +8822,7 @@ __modules["Hub"] = function()
         -- ============================================================
         local SettingsTab = Window:CreateTab({ Title = "Settings", Icon = "settings" })
 
-        local generalCard = SettingsTab:AddCard({ Title = "General" })
+        local generalCard = SettingsTab:AddCard({ Title = "General", Icon = "settings" })
         generalCard:AddKeybind({
             Title = "Toggle Hub Keybind",
             Icon = "key",
@@ -8688,7 +8848,7 @@ __modules["Hub"] = function()
             end,
         })
 
-        local accessCard = SettingsTab:AddCard({ Title = "Accessibility" })
+        local accessCard = SettingsTab:AddCard({ Title = "Accessibility", Icon = "eye" })
         accessCard:AddToggle({
             Title = "Reduce Transparency",
             Icon = "eye",
@@ -8720,6 +8880,7 @@ __modules["Hub"] = function()
         local cfgCard = SettingsTab:AddCard({
             Title = "Profile & Controls",
             Subtitle = "Persist your Liquid Glass configuration or cleanly unload from CoreGui.",
+            Icon = "save",
         })
         cfgCard:AddButtonRow({
             { Text = "Save Config", Icon = "save", Style = "Prominent", Callback = saveConfig },
