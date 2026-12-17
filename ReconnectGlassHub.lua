@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Reconnect Script Hub :: Full Liquid Glass Hub (Single-File Bundle)
 -- Inspired by MasterKPG/rust-glass (Apple Liquid Glass aesthetics & spring UI)
--- CoreGui / gethui() safe • Zero external asset dependencies • Idle-zero CPU
+-- CoreGui / gethui() safe • Reconnect Squircle Icons • Idle-zero CPU
 -- ============================================================================
 
 local __modules = {}
@@ -2386,19 +2386,74 @@ __modules["Controls"] = function()
             hLayout.Padding = UDim.new(0, 3)
             hLayout.Parent = headerWrap
 
+            local titleRow = Instance.new("Frame")
+            titleRow.Name = "TitleRow"
+            titleRow.BackgroundTransparency = 1
+            titleRow.Size = UDim2.new(1, 0, 0, 20)
+            titleRow.LayoutOrder = 1
+            titleRow.ZIndex = content.ZIndex
+            titleRow.Parent = headerWrap
+
+            local tRowLayout = Instance.new("UIListLayout")
+            tRowLayout.FillDirection = Enum.FillDirection.Horizontal
+            tRowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+            tRowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+            tRowLayout.Padding = UDim.new(0, 7)
+            tRowLayout.Parent = titleRow
+
+            local headerIcon = nil
+            if opts.Icon then
+                headerIcon = Icons.Create(titleRow, opts.Icon, 15, Theme.State.Accent)
+                headerIcon.LayoutOrder = 1
+                headerIcon.ZIndex = content.ZIndex + 1
+            end
+
             local titleLbl = Instance.new("TextLabel")
             titleLbl.Name = "Title"
             titleLbl.BackgroundTransparency = 1
-            titleLbl.Size = UDim2.new(1, 0, 0, 18)
+            titleLbl.Size = UDim2.new(0, 0, 1, 0)
+            titleLbl.AutomaticSize = Enum.AutomaticSize.X
             titleLbl.Font = Enum.Font.GothamBold
             titleLbl.Text = opts.Title
             titleLbl.TextSize = 14
             titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+            titleLbl.LayoutOrder = 2
             titleLbl.ZIndex = content.ZIndex
-            titleLbl.Parent = headerWrap
+            titleLbl.Parent = titleRow
 
-            Controls.BindTheme(titleLbl, function(_, pal)
+            local badgeLbl = nil
+            if opts.Badge then
+                badgeLbl = Instance.new("TextLabel")
+                badgeLbl.Name = "Badge"
+                badgeLbl.Size = UDim2.new(0, 0, 0, 17)
+                badgeLbl.AutomaticSize = Enum.AutomaticSize.X
+                badgeLbl.BackgroundTransparency = 0.80
+                badgeLbl.BorderSizePixel = 0
+                badgeLbl.Font = Enum.Font.GothamBold
+                badgeLbl.Text = tostring(opts.Badge)
+                badgeLbl.TextSize = 9
+                badgeLbl.LayoutOrder = 3
+                badgeLbl.ZIndex = content.ZIndex + 1
+                badgeLbl.Parent = titleRow
+
+                local bPad = Instance.new("UIPadding")
+                bPad.PaddingLeft = UDim.new(0, 7)
+                bPad.PaddingRight = UDim.new(0, 7)
+                bPad.Parent = badgeLbl
+
+                local bCorn = Instance.new("UICorner")
+                bCorn.CornerRadius = UDim.new(1, 0)
+                bCorn.Parent = badgeLbl
+            end
+
+            Controls.BindTheme(titleRow, function(state, pal)
                 titleLbl.TextColor3 = pal.TextPrimary
+                local acc = opts.BadgeColor or state.Accent
+                if headerIcon then Icons.SetColor(headerIcon, acc) end
+                if badgeLbl then
+                    badgeLbl.BackgroundColor3 = acc
+                    badgeLbl.TextColor3 = acc
+                end
             end)
 
             if opts.Subtitle then
@@ -2412,6 +2467,7 @@ __modules["Controls"] = function()
                 subLbl.TextSize = 12
                 subLbl.TextWrapped = true
                 subLbl.TextXAlignment = Enum.TextXAlignment.Left
+                subLbl.LayoutOrder = 2
                 subLbl.ZIndex = content.ZIndex
                 subLbl.Parent = headerWrap
 
@@ -2983,6 +3039,33 @@ __modules["Controls"] = function()
             return stateVal
         end
 
+        -- Full-row tap button so mobile & desktop users can tap anywhere on the toggle row
+        local rowHit = Instance.new("TextButton")
+        rowHit.Name = "RowHitbox"
+        rowHit.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        rowHit.BackgroundTransparency = 1
+        rowHit.BorderSizePixel = 0
+        rowHit.Position = UDim2.fromOffset(-6, -2)
+        rowHit.Size = UDim2.new(1, 12, 1, 4)
+        rowHit.Text = ""
+        rowHit.AutoButtonColor = false
+        rowHit.ZIndex = row.ZIndex
+        rowHit.Parent = row
+
+        local rowHitCorn = Instance.new("UICorner")
+        rowHitCorn.CornerRadius = UDim.new(0, 10)
+        rowHitCorn.Parent = rowHit
+
+        rowHit.MouseEnter:Connect(function()
+            rowHit.BackgroundTransparency = Theme.GetPalette().Mode == "Light" and 0.68 or 0.94
+        end)
+        rowHit.MouseLeave:Connect(function()
+            rowHit.BackgroundTransparency = 1
+        end)
+        rowHit.Activated:Connect(function()
+            api:Set(not stateVal, false)
+        end)
+
         track.Activated:Connect(function()
             api:Set(not stateVal, false)
         end)
@@ -3510,6 +3593,342 @@ __modules["Controls"] = function()
         return api
     end
 
+    -- ============================================================
+    -- LIQUID GLASS CHECKBOX (rust-glass feedback.jpg style)
+    -- ============================================================
+    function Controls.CreateCheckbox(parent, opts)
+        opts = opts or {}
+        local checked = opts.Default == true
+        local activeColor = opts.Color
+
+        local row = Instance.new("TextButton")
+        row.Name = "Checkbox_" .. tostring(opts.Title or "Item")
+        row.BackgroundTransparency = 1
+        row.AutoButtonColor = false
+        row.Text = ""
+        row.Size = UDim2.new(1, 0, 0, 30)
+        row.LayoutOrder = opts.LayoutOrder or 0
+        row.ZIndex = opts.ZIndex or (parent and parent.ZIndex + 1 or 6)
+        row.Parent = parent
+
+        local box = Instance.new("Frame")
+        box.Name = "CheckBox"
+        box.AnchorPoint = Vector2.new(0, 0.5)
+        box.Position = UDim2.new(0, 0, 0.5, 0)
+        box.Size = UDim2.fromOffset(20, 20)
+        box.BorderSizePixel = 0
+        box.ZIndex = row.ZIndex + 1
+        box.Parent = row
+
+        local boxCorner = Instance.new("UICorner")
+        boxCorner.CornerRadius = UDim.new(0, 6)
+        boxCorner.Parent = box
+
+        local boxStroke = Instance.new("UIStroke")
+        boxStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        boxStroke.Color = Color3.fromRGB(255, 255, 255)
+        boxStroke.Thickness = 1.1
+        boxStroke.Transparency = 0.62
+        boxStroke.Parent = box
+
+        local checkIc = Icons.Create(box, "check", 12, Color3.fromRGB(255, 255, 255))
+        checkIc.AnchorPoint = Vector2.new(0.5, 0.5)
+        checkIc.Position = UDim2.fromScale(0.5, 0.5)
+        checkIc.ZIndex = row.ZIndex + 2
+
+        local checkScale = Instance.new("UIScale")
+        checkScale.Scale = checked and 1 or 0.01
+        checkScale.Parent = checkIc
+
+        local titleLbl = Instance.new("TextLabel")
+        titleLbl.BackgroundTransparency = 1
+        titleLbl.Position = UDim2.fromOffset(29, 0)
+        titleLbl.Size = UDim2.new(1, -29, 1, 0)
+        titleLbl.Font = Enum.Font.GothamMedium
+        titleLbl.Text = tostring(opts.Title or "Checkbox")
+        titleLbl.TextSize = 13
+        titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+        titleLbl.ZIndex = row.ZIndex + 1
+        titleLbl.Parent = row
+
+        local popSpring = Spring.new(checked and 1 or 0, 420, 24, function(s)
+            if checkScale and checkScale.Parent then
+                local clamped = math.clamp(s, 0.01, 1.15)
+                checkScale.Scale = clamped
+                checkIc.Visible = s > 0.05
+            end
+        end)
+
+        local function syncVisual(state, pal)
+            state = state or Theme.State
+            pal = pal or Theme.GetPalette()
+            local acc = activeColor or state.Accent
+            titleLbl.TextColor3 = pal.TextPrimary
+            if checked then
+                box.BackgroundColor3 = acc
+                box.BackgroundTransparency = 0.06
+                boxStroke.Transparency = 0.35
+                local lum = 0.299 * acc.R + 0.587 * acc.G + 0.114 * acc.B
+                Icons.SetColor(checkIc, lum > 0.72 and Color3.fromRGB(10, 16, 26) or Color3.new(1, 1, 1))
+            else
+                box.BackgroundColor3 = pal.TrackOff
+                box.BackgroundTransparency = 0.66
+                boxStroke.Transparency = 0.65
+            end
+        end
+
+        Controls.BindTheme(row, syncVisual)
+        checkIc.Visible = checked
+
+        local api = { Instance = row }
+        function api:Set(val, silent)
+            local nv = val and true or false
+            if nv == checked then return end
+            checked = nv
+            syncVisual()
+            popSpring:SetTarget(checked and 1 or 0)
+            if not silent and opts.Callback then
+                task.spawn(opts.Callback, checked)
+            end
+        end
+        function api:Get() return checked end
+
+        row.Activated:Connect(function()
+            api:Set(not checked, false)
+        end)
+        row.Destroying:Connect(function()
+            popSpring:Destroy()
+        end)
+
+        return api
+    end
+
+    -- ============================================================
+    -- LIQUID GLASS RADIO GROUP (rust-glass feedback.jpg style)
+    -- ============================================================
+    function Controls.CreateRadioGroup(parent, opts)
+        opts = opts or {}
+        local options = opts.Options or { "Automatic", "High", "Low" }
+        local selected = opts.Default or options[1]
+
+        local wrap = Instance.new("Frame")
+        wrap.Name = "RadioGroup"
+        wrap.BackgroundTransparency = 1
+        wrap.Size = UDim2.new(1, 0, 0, 0)
+        wrap.AutomaticSize = Enum.AutomaticSize.Y
+        wrap.LayoutOrder = opts.LayoutOrder or 0
+        wrap.ZIndex = opts.ZIndex or (parent and parent.ZIndex + 1 or 6)
+        wrap.Parent = parent
+
+        local list = Instance.new("UIListLayout")
+        list.FillDirection = opts.Vertical and Enum.FillDirection.Vertical or Enum.FillDirection.Horizontal
+        pcall(function() list.Wraps = true end)
+        list.VerticalAlignment = Enum.VerticalAlignment.Center
+        list.Padding = UDim.new(0, opts.Vertical and 6 or 14)
+        list.Parent = wrap
+
+        local items = {}
+
+        local function syncAll(state, pal)
+            state = state or Theme.State
+            pal = pal or Theme.GetPalette()
+            local acc = opts.Color or state.Accent
+            for _, it in ipairs(items) do
+                local isSel = (it.value == selected)
+                it.lbl.TextColor3 = isSel and pal.TextPrimary or pal.TextSecondary
+                if isSel then
+                    it.outer.BackgroundColor3 = acc
+                    it.outer.BackgroundTransparency = 0.05
+                    it.stroke.Transparency = 0.3
+                else
+                    it.outer.BackgroundColor3 = pal.TrackOff
+                    it.outer.BackgroundTransparency = 0.68
+                    it.stroke.Transparency = 0.65
+                end
+                it.dotSpring:SetTarget(isSel and 1 or 0)
+            end
+        end
+
+        local api = { Instance = wrap }
+
+        function api:Set(val, silent)
+            if val == selected then return end
+            selected = val
+            syncAll()
+            if not silent and opts.Callback then
+                task.spawn(opts.Callback, selected)
+            end
+        end
+        function api:Get() return selected end
+
+        for idx, optVal in ipairs(options) do
+            local btn = Instance.new("TextButton")
+            btn.BackgroundTransparency = 1
+            btn.AutoButtonColor = false
+            btn.Text = ""
+            btn.Size = opts.Vertical and UDim2.new(1, 0, 0, 28) or UDim2.new(0, 0, 0, 28)
+            if not opts.Vertical then btn.AutomaticSize = Enum.AutomaticSize.X end
+            btn.LayoutOrder = idx
+            btn.ZIndex = wrap.ZIndex + 1
+            btn.Parent = wrap
+
+            local outer = Instance.new("Frame")
+            outer.AnchorPoint = Vector2.new(0, 0.5)
+            outer.Position = UDim2.new(0, 0, 0.5, 0)
+            outer.Size = UDim2.fromOffset(18, 18)
+            outer.BorderSizePixel = 0
+            outer.ZIndex = btn.ZIndex + 1
+            outer.Parent = btn
+
+            local oc = Instance.new("UICorner")
+            oc.CornerRadius = UDim.new(1, 0)
+            oc.Parent = outer
+
+            local st = Instance.new("UIStroke")
+            st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            st.Color = Color3.fromRGB(255, 255, 255)
+            st.Thickness = 1.1
+            st.Parent = outer
+
+            local dot = Instance.new("Frame")
+            dot.AnchorPoint = Vector2.new(0.5, 0.5)
+            dot.Position = UDim2.fromScale(0.5, 0.5)
+            dot.Size = UDim2.fromOffset(7, 7)
+            dot.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            dot.BorderSizePixel = 0
+            dot.ZIndex = outer.ZIndex + 1
+            dot.Parent = outer
+
+            local dc = Instance.new("UICorner")
+            dc.CornerRadius = UDim.new(1, 0)
+            dc.Parent = dot
+
+            local dScale = Instance.new("UIScale")
+            dScale.Scale = (optVal == selected) and 1 or 0.01
+            dScale.Parent = dot
+
+            local dotSp = Spring.new((optVal == selected) and 1 or 0, 420, 24, function(s)
+                if dScale and dScale.Parent then
+                    dScale.Scale = math.clamp(s, 0.01, 1.15)
+                    dot.Visible = s > 0.05
+                end
+            end)
+            dot.Visible = (optVal == selected)
+
+            local lbl = Instance.new("TextLabel")
+            lbl.BackgroundTransparency = 1
+            lbl.Position = UDim2.fromOffset(25, 0)
+            lbl.Size = opts.Vertical and UDim2.new(1, -25, 1, 0) or UDim2.new(0, 0, 1, 0)
+            if not opts.Vertical then lbl.AutomaticSize = Enum.AutomaticSize.X end
+            lbl.Font = Enum.Font.GothamMedium
+            lbl.Text = tostring(optVal)
+            lbl.TextSize = 13
+            lbl.TextXAlignment = Enum.TextXAlignment.Left
+            lbl.ZIndex = btn.ZIndex + 1
+            lbl.Parent = btn
+
+            btn.Activated:Connect(function()
+                api:Set(optVal, false)
+            end)
+
+            table.insert(items, { value = optVal, outer = outer, stroke = st, lbl = lbl, dotSpring = dotSp })
+        end
+
+        Controls.BindTheme(wrap, syncAll)
+        wrap.Destroying:Connect(function()
+            for _, it in ipairs(items) do it.dotSpring:Destroy() end
+        end)
+
+        return api
+    end
+
+    -- ============================================================
+    -- LIQUID GLASS KPI STAT GRID (2-4 live dashboard metric tiles)
+    -- ============================================================
+    function Controls.CreateStatGrid(parent, specs, opts)
+        opts = opts or {}
+        specs = specs or {}
+        local count = math.max(1, #specs)
+
+        local grid = Instance.new("Frame")
+        grid.Name = "GlassStatGrid"
+        grid.BackgroundTransparency = 1
+        grid.Size = UDim2.new(1, 0, 0, opts.Height or 66)
+        grid.LayoutOrder = opts.LayoutOrder or 0
+        grid.ZIndex = opts.ZIndex or (parent and parent.ZIndex + 1 or 10)
+        grid.Parent = parent
+
+        local gap = opts.Gap or 8
+        local tiles = {}
+
+        for i, spec in ipairs(specs) do
+            local tile = Glass.CreateSurface({
+                Name = "Stat_" .. tostring(spec.Key or i),
+                Parent = grid,
+                Role = "Card",
+                Radius = 14,
+                Acrylic = false,
+                Shadow = false,
+                Position = UDim2.new((i - 1) / count, i > 1 and (gap * 0.5) or 0, 0, 0),
+                Size = UDim2.new(1 / count, count == 1 and 0 or ((i == 1 or i == count) and -(gap * 0.5) or -gap), 1, 0),
+                ZIndex = grid.ZIndex + 1,
+            })
+
+            local ic = Icons.Create(tile, spec.Icon or "activity", 14, spec.Color or Theme.State.Accent)
+            ic.Position = UDim2.fromOffset(11, 10)
+            ic.ZIndex = tile.ZIndex + 2
+
+            local labelLbl = Instance.new("TextLabel")
+            labelLbl.BackgroundTransparency = 1
+            labelLbl.Position = UDim2.fromOffset(30, 9)
+            labelLbl.Size = UDim2.new(1, -38, 0, 16)
+            labelLbl.Font = Enum.Font.GothamMedium
+            labelLbl.Text = tostring(spec.Label or "Metric")
+            labelLbl.TextSize = 11
+            labelLbl.TextXAlignment = Enum.TextXAlignment.Left
+            labelLbl.TextTruncate = Enum.TextTruncate.AtEnd
+            labelLbl.ZIndex = tile.ZIndex + 2
+            labelLbl.Parent = tile
+
+            local valLbl = Instance.new("TextLabel")
+            valLbl.BackgroundTransparency = 1
+            valLbl.Position = UDim2.fromOffset(11, 31)
+            valLbl.Size = UDim2.new(1, -22, 0, 24)
+            valLbl.Font = Enum.Font.GothamBold
+            valLbl.Text = tostring(spec.Value or "--")
+            valLbl.TextSize = 16
+            valLbl.TextXAlignment = Enum.TextXAlignment.Left
+            valLbl.TextTruncate = Enum.TextTruncate.AtEnd
+            valLbl.ZIndex = tile.ZIndex + 2
+            valLbl.Parent = tile
+
+            local customTint = spec.Color
+            Controls.BindTheme(tile, function(state, pal)
+                labelLbl.TextColor3 = pal.TextMuted
+                valLbl.TextColor3 = pal.TextPrimary
+                Icons.SetColor(ic, customTint or state.Accent)
+            end)
+
+            local key = spec.Key or i
+            tiles[key] = {
+                Set = function(_, newVal, newColor)
+                    valLbl.Text = tostring(newVal)
+                    if newColor then
+                        customTint = newColor
+                        Icons.SetColor(ic, newColor)
+                    end
+                end,
+            }
+        end
+
+        return {
+            Instance = grid,
+            Set = function(_, key, val, col)
+                if tiles[key] then tiles[key]:Set(val, col) end
+            end,
+        }
+    end
+
     return Controls
 end
 
@@ -3816,6 +4235,19 @@ __modules["Inputs"] = function()
 
         function api:Get()
             return selected
+        end
+
+        function api:SetOptions(newOptions, newSelected)
+            options = newOptions or {}
+            if newSelected ~= nil then
+                selected = newSelected
+            elseif not table.find(options, selected) then
+                selected = options[1] or "None"
+            end
+            valLbl.Text = tostring(selected)
+            if openPopover then
+                closeMenu()
+            end
         end
 
         local function openMenu()
@@ -4923,7 +5355,7 @@ __modules["Window"] = function()
     end
 
     -- Section / Page builder API attached to any container frame
-    local function attachBuilders(container, overlayRoot)
+    local function attachBuilders(container, overlayRoot, registerItem)
         local nextOrder = 1
         local function getOrder(opts)
             if opts and opts.LayoutOrder then
@@ -4932,6 +5364,17 @@ __modules["Window"] = function()
             local o = nextOrder
             nextOrder = nextOrder + 1
             return o
+        end
+
+        local function indexEntry(title, kind, icon, inst)
+            if registerItem and title and title ~= "" then
+                registerItem({
+                    Title = tostring(title),
+                    Kind = kind,
+                    Icon = icon,
+                    Instance = inst,
+                })
+            end
         end
 
         local api = {}
@@ -4988,7 +5431,9 @@ __modules["Window"] = function()
             for i, bOpts in ipairs(buttons) do
                 bOpts.LayoutOrder = i
                 bOpts.ZIndex = row.ZIndex + 1
-                table.insert(created, Controls.CreateButton(row, bOpts))
+                local b = Controls.CreateButton(row, bOpts)
+                indexEntry(bOpts.Text, "Action", bOpts.Icon or "bolt", b.Instance)
+                table.insert(created, b)
             end
             return row, created
         end
@@ -4996,25 +5441,57 @@ __modules["Window"] = function()
         function api:AddButton(opts)
             opts = opts or {}
             opts.LayoutOrder = getOrder(opts)
-            return Controls.CreateButton(container, opts)
+            local b = Controls.CreateButton(container, opts)
+            indexEntry(opts.Text, "Action", opts.Icon or "bolt", b.Instance)
+            return b
         end
 
         function api:AddButtonGroup(items, opts)
             opts = opts or {}
             opts.LayoutOrder = getOrder(opts)
-            return Controls.CreateButtonGroup(container, items, opts)
+            local g = Controls.CreateButtonGroup(container, items, opts)
+            for _, it in ipairs(items or {}) do
+                indexEntry(it.Text, "Action", it.Icon or "bolt", g.Instance)
+            end
+            return g
         end
 
         function api:AddToggle(opts)
             opts = opts or {}
             opts.LayoutOrder = getOrder(opts)
-            return Controls.CreateToggle(container, opts)
+            local t = Controls.CreateToggle(container, opts)
+            indexEntry(opts.Title, "Toggle", opts.Icon or "sliders", t.Instance)
+            return t
+        end
+
+        function api:AddCheckbox(opts)
+            opts = opts or {}
+            opts.LayoutOrder = getOrder(opts)
+            local cb = Controls.CreateCheckbox(container, opts)
+            indexEntry(opts.Title, "Option", "check", cb.Instance)
+            return cb
+        end
+
+        function api:AddRadioGroup(opts)
+            opts = opts or {}
+            opts.LayoutOrder = getOrder(opts)
+            local rg = Controls.CreateRadioGroup(container, opts)
+            indexEntry(opts.Title, "Select", "sliders", rg.Instance)
+            return rg
+        end
+
+        function api:AddStatGrid(specs, opts)
+            opts = opts or {}
+            opts.LayoutOrder = getOrder(opts)
+            return Controls.CreateStatGrid(container, specs, opts)
         end
 
         function api:AddSlider(opts)
             opts = opts or {}
             opts.LayoutOrder = getOrder(opts)
-            return Controls.CreateSlider(container, opts)
+            local s = Controls.CreateSlider(container, opts)
+            indexEntry(opts.Title, "Slider", opts.Icon or "sliders", s.Instance)
+            return s
         end
 
         function api:AddSegmented(opts)
@@ -5026,7 +5503,9 @@ __modules["Window"] = function()
         function api:AddStepper(opts)
             opts = opts or {}
             opts.LayoutOrder = getOrder(opts)
-            return Controls.CreateStepper(container, opts)
+            local st = Controls.CreateStepper(container, opts)
+            indexEntry(opts.Title, "Stepper", opts.Icon or "sliders", st.Instance)
+            return st
         end
 
         function api:AddSearch(opts)
@@ -5044,19 +5523,25 @@ __modules["Window"] = function()
         function api:AddDropdown(opts)
             opts = opts or {}
             opts.LayoutOrder = getOrder(opts)
-            return Inputs.CreateDropdown(container, overlayRoot, opts)
+            local dd = Inputs.CreateDropdown(container, overlayRoot, opts)
+            indexEntry(opts.Title, "Menu", opts.Icon or "updown", dd.Instance)
+            return dd
         end
 
         function api:AddKeybind(opts)
             opts = opts or {}
             opts.LayoutOrder = getOrder(opts)
-            return Inputs.CreateKeybind(container, opts)
+            local kb = Inputs.CreateKeybind(container, opts)
+            indexEntry(opts.Title, "Keybind", opts.Icon or "key", kb.Instance)
+            return kb
         end
 
         function api:AddColorPicker(opts)
             opts = opts or {}
             opts.LayoutOrder = getOrder(opts)
-            return Inputs.CreateColorPicker(container, opts)
+            local cp = Inputs.CreateColorPicker(container, opts)
+            indexEntry(opts.Title, "Color", "palette", cp.Instance)
+            return cp
         end
 
         function api:AddProgress(opts)
@@ -5068,10 +5553,287 @@ __modules["Window"] = function()
         function api:AddScriptCard(opts)
             opts = opts or {}
             opts.LayoutOrder = getOrder(opts)
-            return Feedback.CreateScriptCard(container, opts)
+            local sc = Feedback.CreateScriptCard(container, opts)
+            indexEntry(opts.Name, "Script", opts.Icon or "scripts", sc.Instance)
+            return sc
         end
 
         return api
+    end
+
+    -- ============================================================
+    -- FLOATING LIQUID GLASS COMMAND PALETTE (Quick Search / Ctrl+K)
+    -- ============================================================
+    local function openCommandPalette(overlayRoot, searchIndex, onSelectItem, onClosed)
+        local pal = Theme.GetPalette()
+        local vp = Services.GetViewportSize()
+        local modalW = math.clamp(vp.X - 32, 280, 440)
+        local modalH = math.clamp(vp.Y - 96, 210, 316)
+
+        local scrim = Instance.new("TextButton")
+        scrim.Name = "CommandPaletteScrim"
+        scrim.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        scrim.BackgroundTransparency = 0.45
+        scrim.BorderSizePixel = 0
+        scrim.Size = UDim2.fromScale(1, 1)
+        scrim.Text = ""
+        scrim.AutoButtonColor = false
+        scrim.ZIndex = 240
+        scrim.Parent = overlayRoot
+
+        local modal = Glass.CreateSurface({
+            Name = "CommandPaletteModal",
+            Parent = scrim,
+            Role = "Popover",
+            Radius = 18,
+            Shadow = true,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.new(0.5, 0, 0.46, 0),
+            Size = UDim2.fromOffset(modalW, modalH),
+            ClipsDescendants = true,
+            ZIndex = 244,
+        })
+
+        local modalScale = Instance.new("UIScale")
+        modalScale.Scale = 0.92
+        modalScale.Parent = modal
+
+        local popSp = Spring.new(0.92, 420, 26, function(s)
+            if modalScale and modalScale.Parent then
+                modalScale.Scale = math.max(0.01, s)
+            end
+        end)
+        popSp:SetTarget(1.0)
+
+        -- Search header row
+        local header = Instance.new("Frame")
+        header.BackgroundTransparency = 1
+        header.Size = UDim2.new(1, 0, 0, 46)
+        header.ZIndex = 248
+        header.Parent = modal
+
+        local sIcon = Icons.Create(header, "search", 15, Theme.State.Accent)
+        sIcon.AnchorPoint = Vector2.new(0, 0.5)
+        sIcon.Position = UDim2.new(0, 16, 0.5, 0)
+        sIcon.ZIndex = 249
+
+        local box = Instance.new("TextBox")
+        box.Name = "PaletteInput"
+        box.BackgroundTransparency = 1
+        box.Position = UDim2.fromOffset(40, 0)
+        box.Size = UDim2.new(1, -84, 1, 0)
+        box.Font = Enum.Font.GothamMedium
+        box.PlaceholderText = "Search tabs, controls, scripts..."
+        box.PlaceholderColor3 = pal.TextMuted
+        box.Text = ""
+        box.TextColor3 = pal.TextPrimary
+        box.TextSize = 13
+        box.TextXAlignment = Enum.TextXAlignment.Left
+        box.ClearTextOnFocus = false
+        box.ZIndex = 249
+        box.Parent = header
+
+        local closeBtn = Instance.new("TextButton")
+        closeBtn.AnchorPoint = Vector2.new(1, 0.5)
+        closeBtn.Position = UDim2.new(1, -12, 0.5, 0)
+        closeBtn.Size = UDim2.fromOffset(26, 26)
+        closeBtn.BackgroundColor3 = pal.TrackOff
+        closeBtn.BackgroundTransparency = 0.72
+        closeBtn.BorderSizePixel = 0
+        closeBtn.Text = ""
+        closeBtn.AutoButtonColor = false
+        closeBtn.ZIndex = 249
+        closeBtn.Parent = header
+
+        local closeC = Instance.new("UICorner")
+        closeC.CornerRadius = UDim.new(1, 0)
+        closeC.Parent = closeBtn
+
+        local closeIc = Icons.Create(closeBtn, "close", 11, pal.TextSecondary)
+        closeIc.AnchorPoint = Vector2.new(0.5, 0.5)
+        closeIc.Position = UDim2.fromScale(0.5, 0.5)
+        closeIc.ZIndex = 250
+
+        local hLine = Instance.new("Frame")
+        hLine.AnchorPoint = Vector2.new(0, 1)
+        hLine.Position = UDim2.new(0, 12, 1, 0)
+        hLine.Size = UDim2.new(1, -24, 0, 1)
+        hLine.BackgroundColor3 = pal.Divider
+        hLine.BackgroundTransparency = pal.DividerTrans
+        hLine.BorderSizePixel = 0
+        hLine.ZIndex = 249
+        hLine.Parent = header
+
+        local results = Instance.new("ScrollingFrame")
+        results.Name = "PaletteResults"
+        results.BackgroundTransparency = 1
+        results.BorderSizePixel = 0
+        results.Position = UDim2.fromOffset(0, 48)
+        results.Size = UDim2.new(1, 0, 1, -54)
+        results.ScrollBarThickness = 0
+        results.ScrollBarImageTransparency = 1
+        results.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        results.CanvasSize = UDim2.fromOffset(0, 0)
+        results.ZIndex = 248
+        results.Parent = modal
+
+        local rPad = Instance.new("UIPadding")
+        rPad.PaddingTop = UDim.new(0, 4)
+        rPad.PaddingBottom = UDim.new(0, 8)
+        rPad.PaddingLeft = UDim.new(0, 10)
+        rPad.PaddingRight = UDim.new(0, 10)
+        rPad.Parent = results
+
+        local rList = Instance.new("UIListLayout")
+        rList.SortOrder = Enum.SortOrder.LayoutOrder
+        rList.Padding = UDim.new(0, 4)
+        rList.Parent = results
+
+        local closed = false
+        local escConn = nil
+        local function dismiss()
+            if closed then return end
+            closed = true
+            if escConn then pcall(function() escConn:Disconnect() end) end
+            popSp:Destroy()
+            if scrim and scrim.Parent then scrim:Destroy() end
+            if onClosed then onClosed() end
+        end
+
+        local firstMatch = nil
+        local function renderResults(query)
+            for _, ch in ipairs(results:GetChildren()) do
+                if ch:IsA("TextButton") or ch:IsA("TextLabel") then
+                    ch:Destroy()
+                end
+            end
+
+            local q = string.lower(query or "")
+            local shown = 0
+            firstMatch = nil
+
+            for _, entry in ipairs(searchIndex) do
+                local hay = string.lower(entry.Title .. " " .. (entry.TabTitle or "") .. " " .. (entry.Kind or ""))
+                if q == "" or string.find(hay, q, 1, true) ~= nil then
+                    shown = shown + 1
+                    if not firstMatch then firstMatch = entry end
+                    if shown > 24 then break end
+
+                    local row = Instance.new("TextButton")
+                    row.Name = "Res_" .. shown
+                    row.Size = UDim2.new(1, 0, 0, 36)
+                    row.BackgroundColor3 = pal.Mode == "Light" and Color3.fromRGB(255, 255, 255) or Theme.State.Accent
+                    row.BackgroundTransparency = shown == 1 and (pal.Mode == "Light" and 0.45 or 0.88) or 1
+                    row.BorderSizePixel = 0
+                    row.Text = ""
+                    row.AutoButtonColor = false
+                    row.LayoutOrder = shown
+                    row.ZIndex = 249
+                    row.Parent = results
+
+                    local rc = Instance.new("UICorner")
+                    rc.CornerRadius = UDim.new(0, 10)
+                    rc.Parent = row
+
+                    local ric = Icons.Create(row, entry.Icon or "cube", 15, shown == 1 and Theme.State.Accent or pal.TextSecondary)
+                    ric.AnchorPoint = Vector2.new(0, 0.5)
+                    ric.Position = UDim2.new(0, 12, 0.5, 0)
+                    ric.ZIndex = 250
+
+                    local rTitle = Instance.new("TextLabel")
+                    rTitle.BackgroundTransparency = 1
+                    rTitle.Position = UDim2.fromOffset(36, 0)
+                    rTitle.Size = UDim2.new(1, -126, 1, 0)
+                    rTitle.Font = Enum.Font.GothamSemibold
+                    rTitle.Text = entry.Title
+                    rTitle.TextColor3 = pal.TextPrimary
+                    rTitle.TextSize = 12
+                    rTitle.TextXAlignment = Enum.TextXAlignment.Left
+                    rTitle.TextTruncate = Enum.TextTruncate.AtEnd
+                    rTitle.ZIndex = 250
+                    rTitle.Parent = row
+
+                    local tagPill = Instance.new("TextLabel")
+                    tagPill.AnchorPoint = Vector2.new(1, 0.5)
+                    tagPill.Position = UDim2.new(1, -10, 0.5, 0)
+                    tagPill.Size = UDim2.new(0, 0, 0, 20)
+                    tagPill.AutomaticSize = Enum.AutomaticSize.X
+                    tagPill.BackgroundColor3 = pal.TrackOff
+                    tagPill.BackgroundTransparency = 0.72
+                    tagPill.BorderSizePixel = 0
+                    tagPill.Font = Enum.Font.GothamMedium
+                    tagPill.Text = (entry.TabTitle or "") .. " · " .. (entry.Kind or "")
+                    tagPill.TextColor3 = pal.TextSecondary
+                    tagPill.TextSize = 10
+                    tagPill.ZIndex = 250
+                    tagPill.Parent = row
+
+                    local tpC = Instance.new("UICorner")
+                    tpC.CornerRadius = UDim.new(1, 0)
+                    tpC.Parent = tagPill
+                    local tpP = Instance.new("UIPadding")
+                    tpP.PaddingLeft = UDim.new(0, 8)
+                    tpP.PaddingRight = UDim.new(0, 8)
+                    tpP.Parent = tagPill
+
+                    row.MouseEnter:Connect(function()
+                        row.BackgroundTransparency = pal.Mode == "Light" and 0.40 or 0.85
+                    end)
+                    row.MouseLeave:Connect(function()
+                        row.BackgroundTransparency = 1
+                    end)
+                    row.Activated:Connect(function()
+                        dismiss()
+                        if onSelectItem then onSelectItem(entry) end
+                    end)
+                end
+            end
+
+            if shown == 0 then
+                local empty = Instance.new("TextLabel")
+                empty.BackgroundTransparency = 1
+                empty.Size = UDim2.new(1, 0, 0, 44)
+                empty.Font = Enum.Font.Gotham
+                empty.Text = "No matching tabs, controls, or scripts."
+                empty.TextColor3 = pal.TextMuted
+                empty.TextSize = 12
+                empty.ZIndex = 249
+                empty.Parent = results
+            end
+        end
+
+        renderResults("")
+
+        box:GetPropertyChangedSignal("Text"):Connect(function()
+            renderResults(box.Text)
+        end)
+
+        box.FocusLost:Connect(function(enterPressed)
+            if enterPressed and firstMatch then
+                local target = firstMatch
+                dismiss()
+                if onSelectItem then onSelectItem(target) end
+            end
+        end)
+
+        escConn = Services.UserInputService.InputBegan:Connect(function(inp)
+            if inp.UserInputType == Enum.UserInputType.Keyboard and inp.KeyCode == Enum.KeyCode.Escape then
+                dismiss()
+            end
+        end)
+
+        scrim.Activated:Connect(dismiss)
+        closeBtn.Activated:Connect(dismiss)
+
+        if not Services.IsMobile() then
+            task.defer(function()
+                if box and box.Parent then
+                    pcall(function() box:CaptureFocus() end)
+                end
+            end)
+        end
+
+        return dismiss
     end
 
     function Window.Create(opts)
@@ -5169,12 +5931,13 @@ __modules["Window"] = function()
         headerLine.ZIndex = 14
         headerLine.Parent = topBar
 
-        -- Left cluster: Mobile menu button + Brand badge + Title + Breadcrumb active tab
+        -- Left cluster: Mobile menu button + Brand badge + Title + Tag pill + Breadcrumb active tab
         local leftCluster = Instance.new("Frame")
         leftCluster.Name = "LeftCluster"
         leftCluster.BackgroundTransparency = 1
         leftCluster.Position = UDim2.fromOffset(14, 0)
-        leftCluster.Size = UDim2.new(1, -110, 1, 0)
+        leftCluster.Size = UDim2.new(1, -162, 1, 0)
+        leftCluster.ClipsDescendants = true
         leftCluster.ZIndex = 13
         leftCluster.Parent = topBar
 
@@ -5182,7 +5945,7 @@ __modules["Window"] = function()
         leftLayout.FillDirection = Enum.FillDirection.Horizontal
         leftLayout.VerticalAlignment = Enum.VerticalAlignment.Center
         leftLayout.SortOrder = Enum.SortOrder.LayoutOrder
-        leftLayout.Padding = UDim.new(0, 9)
+        leftLayout.Padding = UDim.new(0, 8)
         leftLayout.Parent = leftCluster
 
         -- Mobile Hamburger Drawer Toggle (visible only in narrow drawer mode)
@@ -5227,14 +5990,40 @@ __modules["Window"] = function()
         brandLbl.ZIndex = 14
         brandLbl.Parent = leftCluster
 
+        -- Optional status/version tag pill (e.g. "v2.0")
+        local tagColorOverride = opts.TagColor
+        local tagPill = Instance.new("TextLabel")
+        tagPill.Name = "StatusTag"
+        tagPill.Size = UDim2.new(0, 0, 0, 19)
+        tagPill.AutomaticSize = Enum.AutomaticSize.X
+        tagPill.BackgroundColor3 = tagColorOverride or Theme.State.Accent
+        tagPill.BackgroundTransparency = 0.80
+        tagPill.BorderSizePixel = 0
+        tagPill.Font = Enum.Font.GothamBold
+        tagPill.Text = tostring(opts.Tag or "")
+        tagPill.TextSize = 10
+        tagPill.Visible = opts.Tag ~= nil and tostring(opts.Tag) ~= ""
+        tagPill.LayoutOrder = 4
+        tagPill.ZIndex = 14
+        tagPill.Parent = leftCluster
+
+        local tagCorner = Instance.new("UICorner")
+        tagCorner.CornerRadius = UDim.new(1, 0)
+        tagCorner.Parent = tagPill
+
+        local tagPad = Instance.new("UIPadding")
+        tagPad.PaddingLeft = UDim.new(0, 7)
+        tagPad.PaddingRight = UDim.new(0, 7)
+        tagPad.Parent = tagPill
+
         local sepSlash = Instance.new("TextLabel")
         sepSlash.Name = "BreadcrumbSep"
         sepSlash.BackgroundTransparency = 1
-        sepSlash.Size = UDim2.new(0, 10, 1, 0)
+        sepSlash.Size = UDim2.new(0, 8, 1, 0)
         sepSlash.Font = Enum.Font.Gotham
         sepSlash.Text = "/"
         sepSlash.TextSize = 13
-        sepSlash.LayoutOrder = 4
+        sepSlash.LayoutOrder = 5
         sepSlash.ZIndex = 14
         sepSlash.Parent = leftCluster
 
@@ -5247,17 +6036,17 @@ __modules["Window"] = function()
         pageTitleLbl.Text = subtitleText
         pageTitleLbl.TextSize = 13
         pageTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
-        pageTitleLbl.LayoutOrder = 5
+        pageTitleLbl.LayoutOrder = 6
         pageTitleLbl.ZIndex = 14
         pageTitleLbl.Parent = leftCluster
 
-        -- Right cluster: Integrated glass Minimize & Close buttons
+        -- Right cluster: Search, Quick Light/Dark Toggle, Minimize & Close glass circles
         local winBtns = Instance.new("Frame")
         winBtns.Name = "WindowControls"
         winBtns.BackgroundTransparency = 1
         winBtns.AnchorPoint = Vector2.new(1, 0.5)
         winBtns.Position = UDim2.new(1, -12, 0.5, 0)
-        winBtns.Size = UDim2.fromOffset(70, 30)
+        winBtns.Size = UDim2.fromOffset(138, 30)
         winBtns.ZIndex = 14
         winBtns.Parent = topBar
 
@@ -5266,7 +6055,7 @@ __modules["Window"] = function()
         wbLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
         wbLayout.VerticalAlignment = Enum.VerticalAlignment.Center
         wbLayout.SortOrder = Enum.SortOrder.LayoutOrder
-        wbLayout.Padding = UDim.new(0, 7)
+        wbLayout.Padding = UDim.new(0, 6)
         wbLayout.Parent = winBtns
 
         local function makeCircleBtn(iconName, order, onClick)
@@ -5570,7 +6359,7 @@ __modules["Window"] = function()
         local miniLabel = Instance.new("TextLabel")
         miniLabel.BackgroundTransparency = 1
         miniLabel.Position = UDim2.fromOffset(37, 0)
-        miniLabel.Size = UDim2.new(1, -48, 1, 0)
+        miniLabel.Size = UDim2.new(1, -56, 1, 0)
         miniLabel.Font = Enum.Font.GothamBold
         miniLabel.Text = titleText
         miniLabel.TextSize = 13
@@ -5578,6 +6367,21 @@ __modules["Window"] = function()
         miniLabel.TextTruncate = Enum.TextTruncate.AtEnd
         miniLabel.ZIndex = 164
         miniLabel.Parent = miniPill
+
+        -- Subtle online status dot on the floating minimized pill
+        local miniDot = Instance.new("Frame")
+        miniDot.Name = "StatusDot"
+        miniDot.AnchorPoint = Vector2.new(1, 0.5)
+        miniDot.Position = UDim2.new(1, -13, 0.5, 0)
+        miniDot.Size = UDim2.fromOffset(7, 7)
+        miniDot.BackgroundColor3 = Theme.Accents.Green
+        miniDot.BorderSizePixel = 0
+        miniDot.ZIndex = 164
+        miniDot.Parent = miniPill
+
+        local miniDotCorner = Instance.new("UICorner")
+        miniDotCorner.CornerRadius = UDim.new(1, 0)
+        miniDotCorner.Parent = miniDot
 
         local miniBtn = Instance.new("TextButton")
         miniBtn.BackgroundTransparency = 1
@@ -5783,6 +6587,16 @@ __modules["Window"] = function()
             end
         end)
 
+        local pageSlideSpring = Spring.new(0, 420, 30, function(offsetY)
+            if activeTab and activeTab.Page and activeTab.Page.Parent then
+                activeTab.Page.Position = UDim2.fromOffset(0, offsetY)
+            end
+        end)
+
+        local searchIndex = {}
+        local closePaletteFn = nil
+        local pillBaseTitle = titleText
+
         local windowApi = {
             ScreenGui = screenGui,
             Root = rootFrame,
@@ -5792,9 +6606,51 @@ __modules["Window"] = function()
             FooterPreset = footerPreset,
         }
 
+        function windowApi:SetTag(text, color)
+            tagPill.Text = tostring(text or "")
+            tagPill.Visible = (text ~= nil and tostring(text) ~= "")
+            if color then tagColorOverride = color end
+            local col = tagColorOverride or Theme.State.Accent
+            tagPill.BackgroundColor3 = col
+            tagPill.TextColor3 = col
+        end
+
+        function windowApi:SetPillStatus(statusText, dotColor)
+            if statusText and tostring(statusText) ~= "" then
+                miniLabel.Text = pillBaseTitle .. "  •  " .. tostring(statusText)
+                miniPill.Size = UDim2.fromOffset(212, 40)
+            else
+                miniLabel.Text = pillBaseTitle
+                miniPill.Size = UDim2.fromOffset(178, 40)
+            end
+            if dotColor then
+                miniDot.BackgroundColor3 = dotColor
+            end
+        end
+
+        function windowApi:OpenSearch()
+            if closePaletteFn then
+                closePaletteFn()
+                closePaletteFn = nil
+                return
+            end
+            if not isOpen then self:SetVisible(true) end
+            closePaletteFn = openCommandPalette(overlayRoot, searchIndex, function(entry)
+                if entry.Tab then
+                    windowApi:SelectTab(entry.Tab)
+                    Glass.PlaySweep(shellRec)
+                end
+            end, function()
+                closePaletteFn = nil
+            end)
+        end
+
         function windowApi:EditOpenButton(bOpts)
             bOpts = bOpts or {}
-            if bOpts.Title then miniLabel.Text = tostring(bOpts.Title) end
+            if bOpts.Title then
+                pillBaseTitle = tostring(bOpts.Title)
+                miniLabel.Text = pillBaseTitle
+            end
             if bOpts.Position then miniPill.Position = bOpts.Position end
             if bOpts.Width then miniPill.Size = UDim2.fromOffset(bOpts.Width, 40) end
         end
@@ -5810,6 +6666,7 @@ __modules["Window"] = function()
                 openSpring:SetTarget(1.0)
                 Glass.PlaySweep(shellRec)
             else
+                if closePaletteFn then closePaletteFn() end
                 if isDrawerMode then setDrawerOpen(false) end
                 openSpring:SetTarget(0.90)
                 rootFrame.Visible = false
@@ -5832,11 +6689,13 @@ __modules["Window"] = function()
         function windowApi:Destroy()
             if destroyed then return end
             destroyed = true
+            if closePaletteFn then pcall(closePaletteFn) end
             for _, fn in ipairs(cleanupHooks) do pcall(fn) end
             for _, c in ipairs(connections) do pcall(function() c:Disconnect() end) end
             openSpring:Destroy()
             miniSpring:Destroy()
             navPillSpring:Destroy()
+            pageSlideSpring:Destroy()
             drawerSpring:Destroy()
             Glass.Cleanup()
             Spring.CleanupAll()
@@ -5852,11 +6711,62 @@ __modules["Window"] = function()
             end
         end)
 
-        makeCircleBtn("minimize", 1, function()
+        -- 1. Quick Search / Command Palette button
+        makeCircleBtn("search", 1, function()
+            windowApi:OpenSearch()
+        end)
+
+        -- 2. Quick 1-Tap Dark / Light Theme Toggle button
+        do
+            local thCircle, thRec = Glass.CreateSurface({
+                Name = "WinBtn_theme",
+                Parent = winBtns,
+                Role = "Control",
+                Pill = true,
+                Size = UDim2.fromOffset(28, 28),
+                LayoutOrder = 2,
+                ZIndex = 15,
+            })
+            local sunIc = Icons.Create(thCircle, "sun", 13, Color3.new(1, 1, 1))
+            sunIc.AnchorPoint = Vector2.new(0.5, 0.5)
+            sunIc.Position = UDim2.fromScale(0.5, 0.5)
+            sunIc.ZIndex = 16
+
+            local moonIc = Icons.Create(thCircle, "moon", 13, Color3.new(1, 1, 1))
+            moonIc.AnchorPoint = Vector2.new(0.5, 0.5)
+            moonIc.Position = UDim2.fromScale(0.5, 0.5)
+            moonIc.ZIndex = 16
+
+            local thBtn = Instance.new("TextButton")
+            thBtn.BackgroundTransparency = 1
+            thBtn.Size = UDim2.fromScale(1, 1)
+            thBtn.Text = ""
+            thBtn.AutoButtonColor = false
+            thBtn.ZIndex = 17
+            thBtn.Parent = thCircle
+
+            Controls.BindTheme(thCircle, function(_, pal)
+                local isDark = pal.Mode == "Dark"
+                sunIc.Visible = isDark
+                moonIc.Visible = not isDark
+                Icons.SetColor(sunIc, pal.TextPrimary)
+                Icons.SetColor(moonIc, pal.TextPrimary)
+            end)
+
+            thBtn.MouseEnter:Connect(function() Glass.PlaySweep(thRec) end)
+            thBtn.Activated:Connect(function()
+                local nextMode = Theme.GetPalette().Mode == "Dark" and "Light" or "Dark"
+                Theme.SetAppearance(nextMode, Services.Lighting)
+                Glass.PlaySweep(shellRec)
+            end)
+        end
+
+        -- 3. Minimize & 4. Close buttons
+        makeCircleBtn("minimize", 3, function()
             windowApi:SetVisible(false)
         end)
 
-        makeCircleBtn("close", 2, function()
+        makeCircleBtn("close", 4, function()
             windowApi:Alert({
                 Title = "Unload " .. titleText .. "?",
                 Message = "This will cleanly disconnect all scripts, remove backdrop blur, and unmount the CoreGui interface.",
@@ -5869,8 +6779,14 @@ __modules["Window"] = function()
         end)
 
         table.insert(connections, Services.UserInputService.InputBegan:Connect(function(input, gp)
-            if not gp and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == toggleKey then
+            if gp or input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+            if input.KeyCode == toggleKey then
                 windowApi:Toggle()
+            elseif input.KeyCode == Enum.KeyCode.K and (
+                Services.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl)
+                or Services.UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
+            ) then
+                windowApi:OpenSearch()
             end
         end))
 
@@ -5894,6 +6810,9 @@ __modules["Window"] = function()
             sideCorner.CornerRadius = UDim.new(0, math.max(8, state.CornerRadius - 6))
             brandBadge.BackgroundColor3 = state.Accent
             brandLbl.TextColor3 = pal.TextPrimary
+            local tCol = tagColorOverride or state.Accent
+            tagPill.BackgroundColor3 = tCol
+            tagPill.TextColor3 = pal.Mode == "Light" and tCol:Lerp(Color3.fromRGB(0, 0, 0), 0.35) or tCol:Lerp(Color3.new(1, 1, 1), 0.25)
             sepSlash.TextColor3 = pal.TextMuted
             pageTitleLbl.TextColor3 = pal.TextSecondary
             headerLine.BackgroundColor3 = pal.Divider
@@ -5963,6 +6882,15 @@ __modules["Window"] = function()
             local targetY = (tabObj.Index - 1) * navRowStep
             navPill.Visible = true
             navPillSpring:SetTarget(targetY)
+
+            if Theme.State.ReducedMotion then
+                tabObj.Page.Position = UDim2.fromOffset(0, 0)
+                pageSlideSpring:Snap(0)
+            else
+                pageSlideSpring:Snap(10)
+                pageSlideSpring:SetTarget(0)
+            end
+
             task.defer(Glass.RefreshAcrylic)
 
             if isDrawerMode and drawerOpen then
@@ -6042,7 +6970,14 @@ __modules["Window"] = function()
             pageLayout.Padding = UDim.new(0, 10)
             pageLayout.Parent = page
 
-            local tabApi = attachBuilders(page, overlayRoot)
+            local tabApi = nil
+            local function regForTab(entry)
+                entry.Tab = tabApi
+                entry.TabTitle = tTitle
+                table.insert(searchIndex, entry)
+            end
+
+            tabApi = attachBuilders(page, overlayRoot, regForTab)
             tabApi.Index = idx
             tabApi.Title = tTitle
             tabApi.Page = page
@@ -6050,13 +6985,22 @@ __modules["Window"] = function()
             tabApi.Label = lbl
             tabApi.Icon = iconObj
 
+            table.insert(searchIndex, {
+                Title = tTitle,
+                Kind = "Tab",
+                Icon = tabOpts.Icon or "cube",
+                Tab = tabApi,
+                TabTitle = "Navigation",
+                Instance = navBtn,
+            })
+
             local cardOrder = 0
             function tabApi:AddCard(cOpts)
                 cOpts = cOpts or {}
                 cardOrder = cardOrder + 1
                 cOpts.LayoutOrder = cOpts.LayoutOrder or cardOrder
                 local cardFrame, contentFrame = Controls.CreateCard(page, cOpts)
-                local cardApi = attachBuilders(contentFrame, overlayRoot)
+                local cardApi = attachBuilders(contentFrame, overlayRoot, regForTab)
                 cardApi.Card = cardFrame
                 return cardApi
             end
@@ -6066,7 +7010,7 @@ __modules["Window"] = function()
                 cardOrder = cardOrder + 1
                 cOpts.LayoutOrder = cOpts.LayoutOrder or cardOrder
                 local cardFrame, bodyFrame = Feedback.CreateCollapsingSection(page, cOpts)
-                local secApi = attachBuilders(bodyFrame, overlayRoot)
+                local secApi = attachBuilders(bodyFrame, overlayRoot, regForTab)
                 secApi.Card = cardFrame
                 return secApi
             end
@@ -6093,6 +7037,249 @@ __modules["Window"] = function()
     end
 
     return Window
+end
+
+__modules["Adapter"] = function()
+    -- Reconnect Glass Hub :: Drop-In Legacy UI Compatibility Adapter
+    -- Allows migrating scripts that use flat UI calls (CreateTab, CreateSection,
+    -- CreateToggle, CreateButton, CreateTextbox, CreateDropdown, IsAlive, Notify)
+    -- directly onto Reconnect Liquid Glass cards, toggles, buttons, inputs & toasts.
+
+    local Adapter = {}
+
+    function Adapter.Create(Library, opts)
+        opts = opts or {}
+
+        local Theme = Library.Theme
+        if opts.Accent then
+            Theme.Set("Accent", opts.Accent)
+        end
+
+        local win = Library:CreateWindow({
+            Title = opts.Title or "Reconnect Hub",
+            Subtitle = opts.Subtitle or "Liquid Glass",
+            BrandIcon = opts.BrandIcon or "reconnect",
+            Appearance = opts.Appearance or "Dark",
+            Preset = opts.Preset or "Regular",
+            ToggleKey = opts.ToggleKey or Enum.KeyCode.RightShift,
+            Width = opts.Width or 640,
+            Height = opts.Height or 420,
+            SidebarWidth = opts.SidebarWidth or 178,
+            IconBaseUrl = opts.IconBaseUrl,
+        })
+
+        local alive = true
+        win:OnCleanup(function()
+            alive = false
+        end)
+
+        local tabIcons = opts.TabIcons or {}
+        local function guessIcon(name)
+            local key = string.lower(tostring(name or ""))
+            if tabIcons[name] then return tabIcons[name] end
+            if tabIcons[key] then return tabIcons[key] end
+            if string.find(key, "home") or string.find(key, "main") then return "home" end
+            if string.find(key, "farm") or string.find(key, "combat") then return "sword" end
+            if string.find(key, "event") or string.find(key, "gift") then return "gift" end
+            if string.find(key, "shop") or string.find(key, "craft") then return "shop" end
+            if string.find(key, "quest") or string.find(key, "code") then return "trophy" end
+            if string.find(key, "script") then return "scripts" end
+            if string.find(key, "player") then return "player" end
+            if string.find(key, "world") or string.find(key, "visual") then return "world" end
+            if string.find(key, "setting") or string.find(key, "config") then return "settings" end
+            return "explore"
+        end
+
+        local S = {
+            Window = win,
+            ScreenGui = win.ScreenGui,
+        }
+
+        function S.IsAlive()
+            return alive and win.ScreenGui ~= nil and win.ScreenGui.Parent ~= nil
+        end
+
+        function S.Notify(text, duration, kind)
+            if not S.IsAlive() then return end
+            win:Notify({
+                Title = opts.Title or "Notification",
+                Message = tostring(text or ""),
+                Duration = duration or 3,
+                Type = kind or "Info",
+            })
+        end
+
+        function S.Destroy()
+            alive = false
+            win:Destroy()
+        end
+
+        function S.OnCleanup(fn)
+            win:OnCleanup(fn)
+        end
+
+        local function ensureCard(tabWrap)
+            if not tabWrap._card then
+                tabWrap._card = tabWrap._tab:AddCard({ Name = "DefaultSection" })
+            end
+            return tabWrap._card
+        end
+
+        function S.CreateTab(name, iconOverride)
+            local tab = win:CreateTab({
+                Title = tostring(name or "Tab"),
+                Icon = iconOverride or guessIcon(name),
+            })
+            return {
+                _tab = tab,
+                _card = nil,
+                Page = tab.Page,
+                Tab = tab,
+            }
+        end
+
+        function S.CreateSection(tabWrap, title, subtitle)
+            local card = tabWrap._tab:AddCard({
+                Title = tostring(title or "Section"),
+                Subtitle = subtitle,
+            })
+            tabWrap._card = card
+            return card
+        end
+
+        function S.CreateToggle(tabWrap, title, desc, def, cb, toggleOpts)
+            local card = ensureCard(tabWrap)
+            local extra = toggleOpts or {}
+            local t = card:AddToggle({
+                Title = tostring(title or "Toggle"),
+                Description = (desc and desc ~= "") and tostring(desc) or nil,
+                Icon = extra.Icon,
+                IconColor = extra.IconColor,
+                Color = extra.Color,
+                Default = def == true,
+                Callback = function(val)
+                    if S.IsAlive() and cb then
+                        cb(val)
+                    end
+                end,
+            })
+            local setFn = function(v)
+                t:Set(v == true, true)
+            end
+            return {
+                Set = setFn,
+                SetState = setFn,
+                SetValue = setFn,
+                Get = function() return t:Get() end,
+                Instance = t.Instance,
+            }
+        end
+
+        function S.CreateSlider(tabWrap, title, desc, minVal, maxVal, defVal, cb, sliderOpts)
+            local card = ensureCard(tabWrap)
+            local extra = sliderOpts or {}
+            if desc and desc ~= "" then
+                card:AddLabel(tostring(desc), { Muted = true, TextSize = 11 })
+            end
+            local sl = card:AddSlider({
+                Title = tostring(title or "Slider"),
+                Min = tonumber(minVal) or 0,
+                Max = tonumber(maxVal) or 100,
+                Step = extra.Step or 1,
+                Default = tonumber(defVal) or tonumber(minVal) or 0,
+                Suffix = extra.Suffix or "",
+                Color = extra.Color,
+                Callback = function(val)
+                    if S.IsAlive() and cb then
+                        cb(val)
+                    end
+                end,
+            })
+            return {
+                Set = function(v) sl:Set(v, true) end,
+                SetValue = function(v) sl:Set(v, true) end,
+                Get = function() return sl:Get() end,
+                Instance = sl.Instance,
+            }
+        end
+
+        function S.CreateButton(tabWrap, title, desc, cb, btnOpts)
+            local card = ensureCard(tabWrap)
+            local extra = btnOpts or {}
+            if desc and desc ~= "" then
+                card:AddLabel(tostring(desc), { Muted = true, TextSize = 11 })
+            end
+            return card:AddButton({
+                Text = tostring(title or "Button"),
+                Icon = extra.Icon,
+                Style = extra.Style or "Regular",
+                Color = extra.Color,
+                TextColor = extra.TextColor,
+                BorderColor = extra.BorderColor,
+                FullWidth = extra.FullWidth ~= false,
+                Callback = function()
+                    if S.IsAlive() and cb then
+                        cb()
+                    end
+                end,
+            })
+        end
+
+        function S.CreateTextbox(tabWrap, title, desc, placeholder, cb)
+            local card = ensureCard(tabWrap)
+            if desc and desc ~= "" then
+                card:AddLabel(tostring(desc), { Muted = true, TextSize = 11 })
+            end
+            local inp = card:AddInput({
+                Title = tostring(title or "Input"),
+                Placeholder = tostring(placeholder or ""),
+                OnSubmit = function(txt, enterPressed)
+                    if S.IsAlive() and cb then
+                        cb(txt, enterPressed)
+                    end
+                end,
+                Callback = function(txt)
+                    if S.IsAlive() and cb then
+                        cb(txt, false)
+                    end
+                end,
+            })
+            return inp.TextBox
+        end
+        S.CreateTextBox = S.CreateTextbox
+        S.CreateInput = S.CreateTextbox
+
+        function S.CreateDropdown(tabWrap, title, desc, options, defaultOption, cb)
+            if type(defaultOption) == "function" then
+                cb = defaultOption
+                defaultOption = nil
+            end
+            local card = ensureCard(tabWrap)
+            if desc and desc ~= "" then
+                card:AddLabel(tostring(desc), { Muted = true, TextSize = 11 })
+            end
+            local dd = card:AddDropdown({
+                Title = tostring(title or "Select"),
+                Options = options or {},
+                Default = defaultOption,
+                Callback = function(selected)
+                    if S.IsAlive() and cb then
+                        cb(selected)
+                    end
+                end,
+            })
+            return {
+                Set = function(val) dd:Set(val, true) end,
+                Get = function() return dd:Get() end,
+                SetOptions = function(newOpts, newSel) dd:SetOptions(newOpts, newSel) end,
+                Instance = dd.Instance,
+            }
+        end
+
+        return S
+    end
+
+    return Adapter
 end
 
 __modules["Library"] = function()
@@ -6138,6 +7325,13 @@ __modules["Library"] = function()
             Glass = Glass,
             Icons = Icons,
         }
+
+        function Library:CreateAdapter(opts)
+            if modules.Adapter then
+                return modules.Adapter.Create(self, opts)
+            end
+            return nil
+        end
 
         function Library:CreateWindow(opts)
             -- Singleton protection so re-executing never stacks duplicate CoreGui windows
@@ -6243,6 +7437,7 @@ __modules["Hub"] = function()
         local Window = Library:CreateWindow({
             Title = "Reconnect Hub",
             Subtitle = "Liquid Glass • CoreGui",
+            Tag = "v2.0",
             Appearance = (savedCfg and savedCfg.Appearance) or "Dark",
             Preset = (savedCfg and savedCfg.Preset) or "Regular",
             ToggleKey = Enum.KeyCode.RightShift,
@@ -6343,9 +7538,32 @@ __modules["Hub"] = function()
             })
         end
 
+        local toggleSync = {}
+
+        local function setFullbright(enabled)
+            runtime.fullbright = enabled and true or false
+            if runtime.fullbright then
+                Services.Lighting.Brightness = 2.2
+                Services.Lighting.GlobalShadows = false
+                Services.Lighting.Ambient = Color3.fromRGB(165, 165, 165)
+            else
+                Services.Lighting.Brightness = runtime.savedLighting.Brightness
+                Services.Lighting.GlobalShadows = runtime.savedLighting.GlobalShadows
+                Services.Lighting.Ambient = runtime.savedLighting.Ambient
+            end
+            if toggleSync.homeFullbright then toggleSync.homeFullbright:Set(runtime.fullbright, true) end
+            if toggleSync.worldFullbright then toggleSync.worldFullbright:Set(runtime.fullbright, true) end
+        end
+
+        local function setAntiAfk(enabled)
+            runtime.antiAfk = enabled and true or false
+            if toggleSync.homeAntiAfk then toggleSync.homeAntiAfk:Set(runtime.antiAfk, true) end
+            if toggleSync.playerAntiAfk then toggleSync.playerAntiAfk:Set(runtime.antiAfk, true) end
+        end
+
         local function setBlackScreen(enabled)
-            runtime.blackScreen = enabled
-            if enabled then
+            runtime.blackScreen = enabled and true or false
+            if runtime.blackScreen then
                 if not runtime.blackScreenFrame then
                     local bs = Instance.new("Frame")
                     bs.Name = "ReconnectBlackScreen"
@@ -6364,6 +7582,8 @@ __modules["Hub"] = function()
                 end
                 pcall(function() Services.RunService:Set3dRenderingEnabled(true) end)
             end
+            if toggleSync.homeBlackScreen then toggleSync.homeBlackScreen:Set(runtime.blackScreen, true) end
+            if toggleSync.worldBlackScreen then toggleSync.worldBlackScreen:Set(runtime.blackScreen, true) end
         end
 
         -- ============================================================
@@ -6442,10 +7662,20 @@ __modules["Hub"] = function()
         metaLbl.TextColor3 = Theme.GetPalette().TextSecondary
         Window:OnCleanup(unsubProfile)
 
+        -- Live 4-Tile Liquid Glass KPI Stat Grid
+        local statGrid = HomeTab:AddStatGrid({
+            { Key = "fps", Label = "FPS", Value = "60", Icon = "bolt", Color = Theme.Accents.Green },
+            { Key = "ping", Label = "Ping", Value = "-- ms", Icon = "wifi", Color = Theme.Accents.Cyan },
+            { Key = "mem", Label = "Memory", Value = "-- MB", Icon = "cpu", Color = Theme.Accents.Purple },
+            { Key = "players", Label = "Players", Value = tostring(#Services.Players:GetPlayers()), Icon = "users", Color = Theme.Accents.Blue },
+        }, { Height = 64 })
+
         -- Quick Actions Glass Button Group
         local quickCard = HomeTab:AddCard({
             Title = "Quick Actions",
             Subtitle = "Related Reconnect actions share one piece of glass.",
+            Icon = "bolt",
+            Badge = "TOOLS",
         })
         quickCard:AddButtonGroup({
             { Text = "Rejoin", Icon = "refresh", Callback = rejoinServer },
@@ -6464,10 +7694,46 @@ __modules["Hub"] = function()
             },
         }, { FullWidth = true, Height = 36 })
 
+        -- Quick Synced Toggles Card on Home
+        do
+            local qtCard = HomeTab:AddCard({
+                Title = "Quick Toggles",
+                Subtitle = "Tap anywhere on a row to toggle essential utilities.",
+                Icon = "sliders",
+                Badge = "SYNC",
+            })
+            toggleSync.homeAntiAfk = qtCard:AddToggle({
+                Title = "Anti-AFK Guard",
+                Icon = "shield",
+                IconColor = Theme.Accents.Cyan,
+                Default = runtime.antiAfk,
+                Callback = setAntiAfk,
+            })
+            qtCard:AddDivider()
+            toggleSync.homeFullbright = qtCard:AddToggle({
+                Title = "Fullbright Lighting",
+                Icon = "sun",
+                IconColor = Theme.Accents.Orange,
+                Default = runtime.fullbright,
+                Callback = setFullbright,
+            })
+            qtCard:AddDivider()
+            toggleSync.homeBlackScreen = qtCard:AddToggle({
+                Title = "Black Screen CPU Saver",
+                Icon = "moon",
+                IconColor = Theme.Accents.Purple,
+                Default = runtime.blackScreen,
+                Callback = setBlackScreen,
+            })
+        end
+
         -- Live Client Telemetry Card
         local perfCard = HomeTab:AddCard({
             Title = "Live Telemetry",
             Subtitle = "Real-time frame rate, network ping, and client memory.",
+            Icon = "activity",
+            Badge = "LIVE",
+            BadgeColor = Theme.Accents.Green,
         })
         local fpsBar = perfCard:AddProgress({ Title = "Frame Rate", Default = 1, Color = Theme.Accents.Green })
         local pingBar = perfCard:AddProgress({ Title = "Network Ping", Default = 0.2, Color = Theme.Accents.Cyan })
@@ -6480,7 +7746,9 @@ __modules["Hub"] = function()
 
         local filterCard = ScriptsTab:AddCard({
             Title = "Script Library",
-            Subtitle = "Search, filter, and launch verified utilities or run your own Lua snippets.",
+            Subtitle = "Search, filter, and launch verified utilities or save your own Lua snippets.",
+            Icon = "scripts",
+            Badge = "LIBRARY",
         })
 
         local activeCategory = "All"
@@ -6525,7 +7793,7 @@ __modules["Hub"] = function()
                 Description = "Intercepts Idled signals with VirtualUser to prevent 20-minute idle kicks.",
                 Code = "-- Built-in Anti-AFK Guard enabled via Reconnect Glass Hub",
                 Run = function()
-                    runtime.antiAfk = true
+                    setAntiAfk(true)
                     Window:Notify({ Title = "Anti-AFK Active", Message = "Idle kick protection is running.", Type = "Success" })
                 end,
             },
@@ -6564,11 +7832,9 @@ __modules["Hub"] = function()
                 Description = "Removes darkness and fog across the map for crystal-clear visibility.",
                 Code = 'local L=game:GetService("Lighting"); L.Brightness=2; L.ClockTime=14; L.FogEnd=1e5; L.GlobalShadows=false',
                 Run = function()
-                    runtime.fullbright = true
-                    Services.Lighting.Brightness = 2
+                    setFullbright(true)
                     Services.Lighting.ClockTime = 14
                     Services.Lighting.FogEnd = 100000
-                    Services.Lighting.GlobalShadows = false
                     Window:Notify({ Title = "Fullbright Enabled", Message = "Map lighting boosted.", Type = "Success" })
                 end,
             },
@@ -6620,13 +7886,36 @@ __modules["Hub"] = function()
         -- Custom Lua Executor Card
         local execCard = ScriptsTab:AddCard({
             Title = "Quick Lua Runner",
-            Subtitle = "Paste any Luau snippet or loadstring(game:HttpGet(...))() and run it directly.",
+            Subtitle = "Run custom Luau snippets directly or save them to your live Script Library.",
+            Icon = "terminal",
+            Badge = "LUAU",
+        })
+        local snippetNameInput = execCard:AddInput({
+            Placeholder = "Snippet name (optional, for saving to library)...",
         })
         local codeInput = execCard:AddInput({
             MultiLine = true,
-            Height = 112,
+            Height = 104,
             Placeholder = 'print("Hello from Reconnect Liquid Glass Hub!")',
         })
+        local function runLuaSource(src)
+            local loader = loadstring or load
+            if typeof(loader) ~= "function" then
+                Window:Notify({ Title = "Unsupported", Message = "loadstring() is unavailable in this environment.", Type = "Error" })
+                return
+            end
+            local fn, compileErr = loader(src)
+            if not fn then
+                Window:Notify({ Title = "Syntax Error", Message = tostring(compileErr), Type = "Error", Duration = 5 })
+                return
+            end
+            local ok, runErr = pcall(fn)
+            if ok then
+                Window:Notify({ Title = "Executed", Message = "Custom script ran cleanly.", Type = "Success" })
+            else
+                Window:Notify({ Title = "Runtime Error", Message = tostring(runErr), Type = "Error", Duration = 5 })
+            end
+        end
         execCard:AddButtonRow({
             {
                 Text = "Execute",
@@ -6638,22 +7927,45 @@ __modules["Hub"] = function()
                         Window:Notify({ Title = "Empty Editor", Message = "Paste a script before executing.", Type = "Warning" })
                         return
                     end
-                    local loader = loadstring or load
-                    if typeof(loader) ~= "function" then
-                        Window:Notify({ Title = "Unsupported", Message = "loadstring() is unavailable in this environment.", Type = "Error" })
+                    runLuaSource(src)
+                end,
+            },
+            {
+                Text = "Save to Library",
+                Icon = "save",
+                Style = "Tinted",
+                Callback = function()
+                    local src = codeInput:Get()
+                    if src == "" then
+                        Window:Notify({ Title = "Nothing to Save", Message = "Enter Lua code before saving.", Type = "Warning" })
                         return
                     end
-                    local fn, compileErr = loader(src)
-                    if not fn then
-                        Window:Notify({ Title = "Syntax Error", Message = tostring(compileErr), Type = "Error", Duration = 5 })
-                        return
+                    local title = snippetNameInput:Get()
+                    if title == "" then
+                        title = "Custom Snippet #" .. tostring(#scriptCards + 1)
                     end
-                    local ok, runErr = pcall(fn)
-                    if ok then
-                        Window:Notify({ Title = "Executed", Message = "Custom script ran cleanly.", Type = "Success" })
-                    else
-                        Window:Notify({ Title = "Runtime Error", Message = tostring(runErr), Type = "Error", Duration = 5 })
-                    end
+                    local cardObj = ScriptsTab:AddScriptCard({
+                        Name = title,
+                        Category = "Utility",
+                        Icon = "terminal",
+                        BadgeColor = Theme.State.Accent,
+                        Description = "Saved custom snippet (" .. tostring(#src) .. " chars).",
+                        OnExecute = function() runLuaSource(src) end,
+                        OnCopy = function()
+                            if Services.SetClipboard(src) then
+                                Window:Notify({ Title = "Copied", Message = title .. " copied to clipboard.", Type = "Success" })
+                            end
+                        end,
+                    })
+                    table.insert(scriptCards, {
+                        Name = title,
+                        Category = "Utility",
+                        Description = "Saved custom snippet",
+                        Card = cardObj,
+                    })
+                    applyScriptFilter()
+                    snippetNameInput:Set("")
+                    Window:Notify({ Title = "Saved to Library", Message = title .. " added to Scripts tab.", Type = "Success" })
                 end,
             },
             {
@@ -6662,6 +7974,7 @@ __modules["Hub"] = function()
                 Style = "Regular",
                 Callback = function()
                     codeInput:Set("")
+                    snippetNameInput:Set("")
                 end,
             },
         })
@@ -6674,6 +7987,7 @@ __modules["Hub"] = function()
         local moveCard = PlayerTab:AddCard({
             Title = "Movement Sliders",
             Subtitle = "Drag any slider — the thumb lifts into a clear glass lens and stretches with motion.",
+            Icon = "bolt",
         })
 
         local wsSlider = moveCard:AddSlider({
@@ -6738,6 +8052,7 @@ __modules["Hub"] = function()
         local charSwitches = PlayerTab:AddCard({
             Title = "Character Abilities",
             Subtitle = "Physics-driven liquid switches with clean automatic teardown.",
+            Icon = "player",
         })
 
         charSwitches:AddToggle({
@@ -6765,13 +8080,13 @@ __modules["Hub"] = function()
             end,
         })
         charSwitches:AddDivider()
-        charSwitches:AddToggle({
+        toggleSync.playerAntiAfk = charSwitches:AddToggle({
             Title = "Anti-AFK Protection",
             Description = "Automatically prevents 20-minute idle disconnect.",
             Icon = "shield",
             IconColor = Theme.Accents.Cyan,
             Default = true,
-            Callback = function(on) runtime.antiAfk = on end,
+            Callback = setAntiAfk,
         })
 
         PlayerTab:AddButtonRow({
@@ -6807,25 +8122,15 @@ __modules["Hub"] = function()
         local envCard = WorldTab:AddCard({
             Title = "Environment & Rendering",
             Subtitle = "Lighting overrides, CPU saver, and FPS controls.",
+            Icon = "sun",
         })
 
-        envCard:AddToggle({
+        toggleSync.worldFullbright = envCard:AddToggle({
             Title = "Fullbright",
             Icon = "sun",
             IconColor = Theme.Accents.Orange,
             Default = false,
-            Callback = function(on)
-                runtime.fullbright = on
-                if on then
-                    Services.Lighting.Brightness = 2.2
-                    Services.Lighting.GlobalShadows = false
-                    Services.Lighting.Ambient = Color3.fromRGB(165, 165, 165)
-                else
-                    Services.Lighting.Brightness = runtime.savedLighting.Brightness
-                    Services.Lighting.GlobalShadows = runtime.savedLighting.GlobalShadows
-                    Services.Lighting.Ambient = runtime.savedLighting.Ambient
-                end
-            end,
+            Callback = setFullbright,
         })
         envCard:AddDivider()
         envCard:AddToggle({
@@ -6839,15 +8144,13 @@ __modules["Hub"] = function()
             end,
         })
         envCard:AddDivider()
-        envCard:AddToggle({
+        toggleSync.worldBlackScreen = envCard:AddToggle({
             Title = "Black Screen CPU Saver",
             Description = "Disables 3D world rendering while keeping the Glass Hub active.",
             Icon = "moon",
             IconColor = Theme.Accents.Purple,
             Default = false,
-            Callback = function(on)
-                setBlackScreen(on)
-            end,
+            Callback = setBlackScreen,
         })
         envCard:AddDivider()
         envCard:AddSlider({
@@ -6895,6 +8198,8 @@ __modules["Hub"] = function()
         local lensStageCard = LabTab:AddCard({
             Title = "Interactive Glass Lens",
             Subtitle = "Drag the floating crystal lens below to inspect specular rim light & sheen.",
+            Icon = "lab",
+            Badge = "INTERACTIVE",
         })
         local stageBox = Instance.new("Frame")
         stageBox.Name = "LensStage"
@@ -7011,6 +8316,7 @@ __modules["Hub"] = function()
         local matCard = LabTab:AddCard({
             Title = "Material Properties",
             Subtitle = "Tune glass optics live — every panel updates immediately.",
+            Icon = "sliders",
         })
 
         local labPresetSeg = matCard:AddSegmented({
@@ -7087,6 +8393,7 @@ __modules["Hub"] = function()
         local btnLabCard = LabTab:AddCard({
             Title = "Dynamic Button Colors",
             Subtitle = "Buttons adapt to Theme Accent automatically or support runtime btn:SetColor(Color3).",
+            Icon = "palette",
         })
         local _, demoBtns = btnLabCard:AddButtonRow({
             { Text = "Prominent", Icon = "bolt", Style = "Prominent" },
@@ -7119,8 +8426,45 @@ __modules["Hub"] = function()
             end,
         })
 
+        -- New Liquid Glass Controls Showcase (Checkboxes + Radio Group)
+        do
+            local widgetCard = LabTab:AddCard({
+                Title = "Liquid Controls Preview",
+                Subtitle = "Spring checkboxes and radio selectors matching the rust-glass system.",
+                Icon = "layers",
+                Badge = "NEW",
+            })
+            widgetCard:AddCheckbox({
+                Title = "Enable Toast Notifications",
+                Default = true,
+                Callback = function(on)
+                    Window:Notify({ Title = "Checkbox", Message = "Notifications " .. (on and "enabled" or "muted"), Type = "Info" })
+                end,
+            })
+            widgetCard:AddCheckbox({
+                Title = "Specular Hover Sweep",
+                Default = true,
+            })
+            widgetCard:AddDivider()
+            widgetCard:AddLabel("Glass Quality Profile", { Muted = true, TextSize = 11 })
+            widgetCard:AddRadioGroup({
+                Title = "Glass Quality",
+                Options = { "Automatic", "High", "Performance" },
+                Default = "Automatic",
+                Callback = function(mode)
+                    if mode == "Performance" then
+                        Theme.Set("BlurEnabled", false)
+                    else
+                        Theme.Set("BlurEnabled", true)
+                    end
+                    Window:Notify({ Title = "Quality Profile", Message = "Switched glass mode to " .. mode, Type = "Info" })
+                end,
+            })
+        end
+
         local opticalCard = LabTab:AddCard({
             Title = "Optical Effects",
+            Icon = "drop",
         })
         opticalCard:AddToggle({
             Title = "Backdrop Frost Blur",
@@ -7324,6 +8668,18 @@ __modules["Hub"] = function()
                     memMb = math.floor(Services.Stats:GetTotalMemoryUsageMb() + 0.5)
                 end)
 
+                local fpsCol = fps >= 50 and Theme.Accents.Green or (fps >= 30 and Theme.Accents.Orange or Theme.Accents.Red)
+                local pingCol = pingMs <= 90 and Theme.Accents.Cyan or (pingMs <= 180 and Theme.Accents.Orange or Theme.Accents.Red)
+                local plCount = #Services.Players:GetPlayers()
+                local maxPl = Services.Players.MaxPlayers
+
+                statGrid:Set("fps", tostring(fps), fpsCol)
+                statGrid:Set("ping", tostring(pingMs) .. " ms", pingCol)
+                statGrid:Set("mem", tostring(memMb) .. " MB", Theme.Accents.Purple)
+                statGrid:Set("players", tostring(plCount) .. (maxPl > 0 and ("/" .. tostring(maxPl)) or ""), Theme.Accents.Blue)
+
+                Window:SetPillStatus(tostring(fps) .. " FPS", fpsCol)
+
                 fpsBar:Set(math.clamp(fps / 60, 0, 1), tostring(fps) .. " FPS")
                 pingBar:Set(math.clamp(pingMs / 250, 0, 1), tostring(pingMs) .. " ms")
                 memBar:Set(math.clamp(memMb / 1500, 0, 1), tostring(memMb) .. " MB")
@@ -7388,6 +8744,7 @@ local ReconnectGlass = __LibraryFactory({
     Inputs        = __load("Inputs"),
     Feedback      = __load("Feedback"),
     Window        = __load("Window"),
+    Adapter       = __load("Adapter"),
 })
 
 local __RunHub = __load("Hub")
