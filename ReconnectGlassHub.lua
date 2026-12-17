@@ -549,13 +549,13 @@ __modules["Theme"] = function()
         SheenColor        = Color3.fromRGB(255, 255, 255),
         ShadowColor       = Color3.fromRGB(0, 0, 0),
         -- Unified Liquid Glass hierarchy (Window Shell -> Inner Cards -> Recessed Controls)
-        SidebarTransClear = 0.64,
-        SidebarTransTint  = 0.18,
-        CardTransClear    = 0.74,
-        CardTransTint     = 0.42,
+        SidebarTransClear = 0.56,
+        SidebarTransTint  = 0.14,
+        CardTransClear    = 0.72,
+        CardTransTint     = 0.40,
         ControlTransClear = 0.78,
-        ControlTransTint  = 0.54,
-        PopoverTrans      = 0.18,
+        ControlTransTint  = 0.52,
+        PopoverTrans      = 0.14,
     }
 
     local LightPalette = {
@@ -658,18 +658,37 @@ __modules["Theme"] = function()
         return lerp(0.62, 0.20, tint)
     end
 
-    -- Exact glassmorphism skill Section 2 specular edge curve:
-    -- Lit top-left corner (0.20) -> fades completely along flat sides (0.94 at 40%-60%) -> soft bottom-right bounce (0.58)!
-    function Theme.GetRimSequence()
+    -- Role-aware specular edge curve (eliminates nested wireframe box fatigue):
+    -- Outer shell ("Sidebar"/"Popover"/"Lens") catches crisp corner light;
+    -- Inner "Card" and recessed "Control"/"Pill" surfaces use whisper-soft subtle edges.
+    function Theme.GetRimSequence(role)
         local pal = Theme.GetPalette()
         local intensity = math.clamp(Theme.State.RimIntensity, 0, 1)
         if Theme.State.IncreaseContrast then
             intensity = math.clamp(intensity + 0.25, 0, 1)
         end
 
-        local litCorner = lerp(0.88, pal.Mode == "Light" and 0.06 or 0.20, intensity)
-        local quietSide = lerp(0.98, pal.Mode == "Light" and 0.86 or 0.95, intensity)
-        local bounceCorner = lerp(0.94, pal.Mode == "Light" and 0.44 or 0.58, intensity)
+        local isOuter = (role == nil or role == "Sidebar" or role == "Popover" or role == "Lens")
+        local isCard = (role == "Card")
+
+        local litTarget, sideTarget, bounceTarget
+        if isOuter then
+            litTarget = pal.Mode == "Light" and 0.12 or 0.28
+            sideTarget = pal.Mode == "Light" and 0.86 or 0.94
+            bounceTarget = pal.Mode == "Light" and 0.48 or 0.62
+        elseif isCard then
+            litTarget = pal.Mode == "Light" and 0.42 or 0.60
+            sideTarget = pal.Mode == "Light" and 0.92 or 0.96
+            bounceTarget = pal.Mode == "Light" and 0.68 or 0.82
+        else
+            litTarget = pal.Mode == "Light" and 0.48 or 0.66
+            sideTarget = pal.Mode == "Light" and 0.93 or 0.97
+            bounceTarget = pal.Mode == "Light" and 0.74 or 0.85
+        end
+
+        local litCorner = lerp(0.94, litTarget, intensity)
+        local quietSide = lerp(0.99, sideTarget, intensity)
+        local bounceCorner = lerp(0.96, bounceTarget, intensity)
 
         local transSeq = NumberSequence.new({
             NumberSequenceKeypoint.new(0.00, litCorner),
@@ -679,9 +698,10 @@ __modules["Theme"] = function()
         })
 
         local disp = math.clamp(Theme.State.Dispersion, 0, 1)
-        local cStart = pal.RimLight:Lerp(pal.RimChromaticA, disp * 0.48)
+        local dispScale = isOuter and 1.0 or 0.45
+        local cStart = pal.RimLight:Lerp(pal.RimChromaticA, disp * 0.48 * dispScale)
         local cMid = pal.RimLight
-        local cEnd = pal.RimLight:Lerp(pal.RimChromaticB, disp * 0.42)
+        local cEnd = pal.RimLight:Lerp(pal.RimChromaticB, disp * 0.42 * dispScale)
 
         local colorSeq = ColorSequence.new({
             ColorSequenceKeypoint.new(0.00, cStart),
@@ -1864,10 +1884,11 @@ __modules["Glass"] = function()
             record.corner.CornerRadius = UDim.new(0, r)
         end
 
-        -- Delicate specular bevel rim
+        -- Delicate role-aware specular bevel rim
         if record.stroke and record.rimGrad then
-            local colorSeq, transSeq = Theme.GetRimSequence()
-            record.stroke.Thickness = record.strokeThickness or Theme.State.RimThickness
+            local colorSeq, transSeq = Theme.GetRimSequence(role)
+            local isOuter = (role == "Sidebar" or role == "Popover" or role == "Lens")
+            record.stroke.Thickness = record.strokeThickness or (isOuter and Theme.State.RimThickness or 1.0)
             record.rimGrad.Color = colorSeq
             record.rimGrad.Transparency = transSeq
         end
@@ -2360,15 +2381,15 @@ __modules["Controls"] = function()
         Glass.BindAutoHeight(card, content, 44)
 
         local pad = Instance.new("UIPadding")
-        pad.PaddingTop = UDim.new(0, opts.PaddingTop or 14)
-        pad.PaddingBottom = UDim.new(0, opts.PaddingBottom or 14)
-        pad.PaddingLeft = UDim.new(0, opts.PaddingX or 16)
-        pad.PaddingRight = UDim.new(0, opts.PaddingX or 16)
+        pad.PaddingTop = UDim.new(0, opts.PaddingTop or 12)
+        pad.PaddingBottom = UDim.new(0, opts.PaddingBottom or 12)
+        pad.PaddingLeft = UDim.new(0, opts.PaddingX or 14)
+        pad.PaddingRight = UDim.new(0, opts.PaddingX or 14)
         pad.Parent = content
 
         local layout = Instance.new("UIListLayout")
         layout.SortOrder = Enum.SortOrder.LayoutOrder
-        layout.Padding = UDim.new(0, opts.Spacing or 10)
+        layout.Padding = UDim.new(0, opts.Spacing or 8)
         layout.Parent = content
 
         if opts.Title then
@@ -3869,19 +3890,43 @@ __modules["Controls"] = function()
                 Radius = 14,
                 Acrylic = false,
                 Shadow = false,
+                ClipsDescendants = true,
                 Position = UDim2.new((i - 1) / count, i > 1 and (gap * 0.5) or 0, 0, 0),
                 Size = UDim2.new(1 / count, count == 1 and 0 or ((i == 1 or i == count) and -(gap * 0.5) or -gap), 1, 0),
                 ZIndex = grid.ZIndex + 1,
             })
 
-            local ic = Icons.Create(tile, spec.Icon or "activity", 14, spec.Color or Theme.State.Accent)
+            -- Subtle semantic accent top-wash glow so each KPI tile has crisp visual identity
+            local glowWash = Instance.new("Frame")
+            glowWash.Name = "AccentWash"
+            glowWash.Size = UDim2.fromScale(1, 1)
+            glowWash.BackgroundColor3 = spec.Color or Theme.State.Accent
+            glowWash.BackgroundTransparency = 0
+            glowWash.BorderSizePixel = 0
+            glowWash.ZIndex = tile.ZIndex + 1
+            glowWash.Parent = tile
+
+            local glowCorner = Instance.new("UICorner")
+            glowCorner.CornerRadius = UDim.new(0, 14)
+            glowCorner.Parent = glowWash
+
+            local glowGrad = Instance.new("UIGradient")
+            glowGrad.Rotation = 135
+            glowGrad.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0.00, 0.84),
+                NumberSequenceKeypoint.new(0.55, 0.96),
+                NumberSequenceKeypoint.new(1.00, 1.00),
+            })
+            glowGrad.Parent = glowWash
+
+            local ic = Icons.Create(tile, spec.Icon or "activity", 13, spec.Color or Theme.State.Accent)
             ic.Position = UDim2.fromOffset(11, 10)
             ic.ZIndex = tile.ZIndex + 2
 
             local labelLbl = Instance.new("TextLabel")
             labelLbl.BackgroundTransparency = 1
-            labelLbl.Position = UDim2.fromOffset(30, 9)
-            labelLbl.Size = UDim2.new(1, -38, 0, 16)
+            labelLbl.Position = UDim2.fromOffset(29, 9)
+            labelLbl.Size = UDim2.new(1, -36, 0, 15)
             labelLbl.Font = Enum.Font.GothamMedium
             labelLbl.Text = tostring(spec.Label or "Metric")
             labelLbl.TextSize = 11
@@ -3892,11 +3937,11 @@ __modules["Controls"] = function()
 
             local valLbl = Instance.new("TextLabel")
             valLbl.BackgroundTransparency = 1
-            valLbl.Position = UDim2.fromOffset(11, 31)
-            valLbl.Size = UDim2.new(1, -22, 0, 24)
+            valLbl.Position = UDim2.fromOffset(11, 29)
+            valLbl.Size = UDim2.new(1, -22, 0, 22)
             valLbl.Font = Enum.Font.GothamBold
             valLbl.Text = tostring(spec.Value or "--")
-            valLbl.TextSize = 16
+            valLbl.TextSize = 15
             valLbl.TextXAlignment = Enum.TextXAlignment.Left
             valLbl.TextTruncate = Enum.TextTruncate.AtEnd
             valLbl.ZIndex = tile.ZIndex + 2
@@ -3904,9 +3949,11 @@ __modules["Controls"] = function()
 
             local customTint = spec.Color
             Controls.BindTheme(tile, function(state, pal)
+                local col = customTint or state.Accent
                 labelLbl.TextColor3 = pal.TextMuted
                 valLbl.TextColor3 = pal.TextPrimary
-                Icons.SetColor(ic, customTint or state.Accent)
+                Icons.SetColor(ic, col)
+                glowWash.BackgroundColor3 = col
             end)
 
             local key = spec.Key or i
@@ -3916,6 +3963,7 @@ __modules["Controls"] = function()
                     if newColor then
                         customTint = newColor
                         Icons.SetColor(ic, newColor)
+                        glowWash.BackgroundColor3 = newColor
                     end
                 end,
             }
@@ -5368,11 +5416,12 @@ __modules["Window"] = function()
 
         local function indexEntry(title, kind, icon, inst)
             if registerItem and title and title ~= "" then
+                local resolvedInst = typeof(inst) == "table" and inst.Instance or inst
                 registerItem({
                     Title = tostring(title),
                     Kind = kind,
                     Icon = icon,
-                    Instance = inst,
+                    Instance = resolvedInst,
                 })
             end
         end
@@ -5451,7 +5500,7 @@ __modules["Window"] = function()
             opts.LayoutOrder = getOrder(opts)
             local g = Controls.CreateButtonGroup(container, items, opts)
             for _, it in ipairs(items or {}) do
-                indexEntry(it.Text, "Action", it.Icon or "bolt", g.Instance)
+                indexEntry(it.Text, "Action", it.Icon or "bolt", g)
             end
             return g
         end
@@ -6016,6 +6065,13 @@ __modules["Window"] = function()
         tagPad.PaddingRight = UDim.new(0, 7)
         tagPad.Parent = tagPill
 
+        local tagStroke = Instance.new("UIStroke")
+        tagStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        tagStroke.Thickness = 1
+        tagStroke.Color = tagColorOverride or Theme.State.Accent
+        tagStroke.Transparency = 0.65
+        tagStroke.Parent = tagPill
+
         local sepSlash = Instance.new("TextLabel")
         sepSlash.Name = "BreadcrumbSep"
         sepSlash.BackgroundTransparency = 1
@@ -6058,7 +6114,7 @@ __modules["Window"] = function()
         wbLayout.Padding = UDim.new(0, 6)
         wbLayout.Parent = winBtns
 
-        local function makeCircleBtn(iconName, order, onClick)
+        local function makeCircleBtn(iconName, order, onClick, hoverColor)
             local circle, circleRec = Glass.CreateSurface({
                 Name = "WinBtn_" .. iconName,
                 Parent = winBtns,
@@ -6087,6 +6143,17 @@ __modules["Window"] = function()
 
             btn.MouseEnter:Connect(function()
                 Glass.PlaySweep(circleRec)
+                if hoverColor then
+                    circle.BackgroundColor3 = hoverColor
+                    circle.BackgroundTransparency = 0.35
+                    Icons.SetColor(ic, Color3.new(1, 1, 1))
+                end
+            end)
+            btn.MouseLeave:Connect(function()
+                if hoverColor then
+                    Glass._applySurfaceStyle(circleRec)
+                    Icons.SetColor(ic, Theme.GetPalette().TextPrimary)
+                end
             end)
             btn.Activated:Connect(onClick)
             return circle
@@ -6107,8 +6174,8 @@ __modules["Window"] = function()
         local drawerOpen = false
         local openScaleVal = 1.0
         local responsiveFactor = 1.0
-        local navRowHeight = Services.IsMobile() and 36 or 33
-        local navRowStep = navRowHeight + 4
+        local navRowHeight = Services.IsMobile() and 34 or 32
+        local navRowStep = navRowHeight + 3
 
         -- Drawer scrim inside bodyArea (only used in Mobile Portrait Drawer Mode)
         local drawerScrim = Instance.new("TextButton")
@@ -6215,6 +6282,21 @@ __modules["Window"] = function()
         })
         navGleamGrad.Parent = navTopGleam
 
+        -- Crisp 3px rounded left accent bar anchored cleanly inside the active tab pill
+        local navAccentBar = Instance.new("Frame")
+        navAccentBar.Name = "ActiveAccentBar"
+        navAccentBar.AnchorPoint = Vector2.new(0, 0.5)
+        navAccentBar.Position = UDim2.new(0, 4, 0.5, 0)
+        navAccentBar.Size = UDim2.fromOffset(3, 14)
+        navAccentBar.BackgroundColor3 = Theme.State.Accent
+        navAccentBar.BorderSizePixel = 0
+        navAccentBar.ZIndex = 31
+        navAccentBar.Parent = navPill
+
+        local navAccCorner = Instance.new("UICorner")
+        navAccCorner.CornerRadius = UDim.new(1, 0)
+        navAccCorner.Parent = navAccentBar
+
         local navItemsHolder = Instance.new("Frame")
         navItemsHolder.Name = "NavItems"
         navItemsHolder.BackgroundTransparency = 1
@@ -6225,7 +6307,7 @@ __modules["Window"] = function()
 
         local navLayout = Instance.new("UIListLayout")
         navLayout.SortOrder = Enum.SortOrder.LayoutOrder
-        navLayout.Padding = UDim.new(0, 4)
+        navLayout.Padding = UDim.new(0, 3)
         navLayout.Parent = navItemsHolder
 
         -- Sidebar Footer (Live rust-glass Material Controls!)
@@ -6532,6 +6614,10 @@ __modules["Window"] = function()
                 pagesHolder.Size = UDim2.new(1, -curSideW, 1, 0)
             end
 
+            -- Hide bulky sidebar material controls on compact heights so all 6 tabs stay visible at once!
+            -- (Light/Dark is 1 tap in the titlebar & full sliders live in Material Lab.)
+            footer.Visible = (not isCompact) and (rootFrame.Size.Y.Offset >= 390)
+
             if rootScale and rootScale.Parent then
                 rootScale.Scale = responsiveFactor * Theme.State.UIScale * math.max(0.01, openScaleVal)
             end
@@ -6714,7 +6800,7 @@ __modules["Window"] = function()
         -- 1. Quick Search / Command Palette button
         makeCircleBtn("search", 1, function()
             windowApi:OpenSearch()
-        end)
+        end, Theme.State.Accent)
 
         -- 2. Quick 1-Tap Dark / Light Theme Toggle button
         do
@@ -6776,7 +6862,7 @@ __modules["Window"] = function()
                 OnConfirm = function() windowApi:Destroy() end,
                 OnCancel = function() windowApi:SetVisible(false) end,
             })
-        end)
+        end, Theme.Accents.Red)
 
         table.insert(connections, Services.UserInputService.InputBegan:Connect(function(input, gp)
             if gp or input.UserInputType ~= Enum.UserInputType.Keyboard then return end
@@ -6813,6 +6899,8 @@ __modules["Window"] = function()
             local tCol = tagColorOverride or state.Accent
             tagPill.BackgroundColor3 = tCol
             tagPill.TextColor3 = pal.Mode == "Light" and tCol:Lerp(Color3.fromRGB(0, 0, 0), 0.35) or tCol:Lerp(Color3.new(1, 1, 1), 0.25)
+            tagStroke.Color = tCol
+            navAccentBar.BackgroundColor3 = state.Accent
             sepSlash.TextColor3 = pal.TextMuted
             pageTitleLbl.TextColor3 = pal.TextSecondary
             headerLine.BackgroundColor3 = pal.Divider
@@ -7591,76 +7679,145 @@ __modules["Hub"] = function()
         -- ============================================================
         local HomeTab = Window:CreateTab({ Title = "Home", Icon = "home" })
 
-        -- Hero Profile Card
-        local profileCard = HomeTab:AddCard({ Name = "ProfileCard" })
-        local profileRow = Instance.new("Frame")
-        profileRow.BackgroundTransparency = 1
-        profileRow.Size = UDim2.new(1, 0, 0, 56)
-        profileRow.LayoutOrder = 1
-        profileRow.ZIndex = 12
-        profileRow.Parent = profileCard.Container
+        -- Hero Profile Card (sleek compact height + accent avatar ring + live online badge)
+        local profileCard = HomeTab:AddCard({ Name = "ProfileCard", PaddingTop = 10, PaddingBottom = 10 })
+        do
+            local profileRow = Instance.new("Frame")
+            profileRow.BackgroundTransparency = 1
+            profileRow.Size = UDim2.new(1, 0, 0, 48)
+            profileRow.LayoutOrder = 1
+            profileRow.ZIndex = 12
+            profileRow.Parent = profileCard.Container
 
-        local avatar = Instance.new("ImageLabel")
-        avatar.Size = UDim2.fromOffset(52, 52)
-        avatar.Position = UDim2.fromOffset(0, 2)
-        avatar.BackgroundColor3 = Color3.fromRGB(30, 36, 48)
-        avatar.BorderSizePixel = 0
-        avatar.ZIndex = 13
-        avatar.Parent = profileRow
+            local avatar = Instance.new("ImageLabel")
+            avatar.Size = UDim2.fromOffset(44, 44)
+            avatar.Position = UDim2.fromOffset(0, 2)
+            avatar.BackgroundColor3 = Color3.fromRGB(26, 32, 44)
+            avatar.BorderSizePixel = 0
+            avatar.ZIndex = 13
+            avatar.Parent = profileRow
 
-        local avCorner = Instance.new("UICorner")
-        avCorner.CornerRadius = UDim.new(1, 0)
-        avCorner.Parent = avatar
+            local avCorner = Instance.new("UICorner")
+            avCorner.CornerRadius = UDim.new(1, 0)
+            avCorner.Parent = avatar
 
-        local avStroke = Instance.new("UIStroke")
-        avStroke.Color = Color3.fromRGB(255, 255, 255)
-        avStroke.Thickness = 1.4
-        avStroke.Transparency = 0.45
-        avStroke.Parent = avatar
+            local avStroke = Instance.new("UIStroke")
+            avStroke.Color = Theme.State.Accent
+            avStroke.Thickness = 1.5
+            avStroke.Transparency = 0.25
+            avStroke.Parent = avatar
 
-        task.spawn(function()
-            local ok, img = pcall(function()
-                return Services.Players:GetUserThumbnailAsync(
-                    localPlayer.UserId,
-                    Enum.ThumbnailType.HeadShot,
-                    Enum.ThumbnailSize.Size100x100
-                )
+            -- Online status dot on bottom-right of avatar
+            local avDot = Instance.new("Frame")
+            avDot.AnchorPoint = Vector2.new(1, 1)
+            avDot.Position = UDim2.new(1, 1, 1, 1)
+            avDot.Size = UDim2.fromOffset(11, 11)
+            avDot.BackgroundColor3 = Theme.Accents.Green
+            avDot.BorderSizePixel = 0
+            avDot.ZIndex = 15
+            avDot.Parent = avatar
+
+            local avDotC = Instance.new("UICorner")
+            avDotC.CornerRadius = UDim.new(1, 0)
+            avDotC.Parent = avDot
+
+            local avDotSt = Instance.new("UIStroke")
+            avDotSt.Color = Color3.fromRGB(16, 20, 28)
+            avDotSt.Thickness = 2
+            avDotSt.Parent = avDot
+
+            task.spawn(function()
+                local ok, img = pcall(function()
+                    return Services.Players:GetUserThumbnailAsync(
+                        localPlayer.UserId,
+                        Enum.ThumbnailType.HeadShot,
+                        Enum.ThumbnailSize.Size100x100
+                    )
+                end)
+                if ok and img and avatar and avatar.Parent then
+                    avatar.Image = img
+                end
             end)
-            if ok and img and avatar and avatar.Parent then
-                avatar.Image = img
-            end
-        end)
 
-        local helloLbl = Instance.new("TextLabel")
-        helloLbl.BackgroundTransparency = 1
-        helloLbl.Position = UDim2.fromOffset(66, 6)
-        helloLbl.Size = UDim2.new(1, -72, 0, 22)
-        helloLbl.Font = Enum.Font.GothamBold
-        helloLbl.Text = "Welcome, " .. localPlayer.DisplayName
-        helloLbl.TextSize = 16
-        helloLbl.TextXAlignment = Enum.TextXAlignment.Left
-        helloLbl.ZIndex = 13
-        helloLbl.Parent = profileRow
+            local helloLbl = Instance.new("TextLabel")
+            helloLbl.BackgroundTransparency = 1
+            helloLbl.Position = UDim2.fromOffset(56, 3)
+            helloLbl.Size = UDim2.new(1, -138, 0, 21)
+            helloLbl.Font = Enum.Font.GothamBold
+            helloLbl.Text = "Welcome, " .. localPlayer.DisplayName
+            helloLbl.TextSize = 15
+            helloLbl.TextXAlignment = Enum.TextXAlignment.Left
+            helloLbl.TextTruncate = Enum.TextTruncate.AtEnd
+            helloLbl.ZIndex = 13
+            helloLbl.Parent = profileRow
 
-        local metaLbl = Instance.new("TextLabel")
-        metaLbl.BackgroundTransparency = 1
-        metaLbl.Position = UDim2.fromOffset(66, 29)
-        metaLbl.Size = UDim2.new(1, -72, 0, 18)
-        metaLbl.Font = Enum.Font.Gotham
-        metaLbl.Text = "@" .. localPlayer.Name .. "  •  " .. Services.GetExecutorName() .. "  •  Place " .. tostring(game.PlaceId)
-        metaLbl.TextSize = 11
-        metaLbl.TextXAlignment = Enum.TextXAlignment.Left
-        metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
-        metaLbl.ZIndex = 13
-        metaLbl.Parent = profileRow
+            local metaLbl = Instance.new("TextLabel")
+            metaLbl.BackgroundTransparency = 1
+            metaLbl.Position = UDim2.fromOffset(56, 25)
+            metaLbl.Size = UDim2.new(1, -138, 0, 17)
+            metaLbl.Font = Enum.Font.Gotham
+            metaLbl.Text = "@" .. localPlayer.Name .. "  •  " .. Services.GetExecutorName()
+            metaLbl.TextSize = 11
+            metaLbl.TextXAlignment = Enum.TextXAlignment.Left
+            metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
+            metaLbl.ZIndex = 13
+            metaLbl.Parent = profileRow
 
-        local unsubProfile = Theme.Subscribe(function(_, pal)
-            if helloLbl and helloLbl.Parent then helloLbl.TextColor3 = pal.TextPrimary end
-            if metaLbl and metaLbl.Parent then metaLbl.TextColor3 = pal.TextSecondary end
-        end)
-        helloLbl.TextColor3 = Theme.GetPalette().TextPrimary
-        metaLbl.TextColor3 = Theme.GetPalette().TextSecondary
-        Window:OnCleanup(unsubProfile)
+            -- Right-side CoreGui live badge pill
+            local statusPill = Instance.new("Frame")
+            statusPill.AnchorPoint = Vector2.new(1, 0.5)
+            statusPill.Position = UDim2.new(1, 0, 0.5, 0)
+            statusPill.Size = UDim2.fromOffset(74, 24)
+            statusPill.BackgroundColor3 = Theme.Accents.Green
+            statusPill.BackgroundTransparency = 0.84
+            statusPill.BorderSizePixel = 0
+            statusPill.ZIndex = 13
+            statusPill.Parent = profileRow
+
+            local spCorner = Instance.new("UICorner")
+            spCorner.CornerRadius = UDim.new(1, 0)
+            spCorner.Parent = statusPill
+
+            local spStroke = Instance.new("UIStroke")
+            spStroke.Color = Theme.Accents.Green
+            spStroke.Thickness = 1
+            spStroke.Transparency = 0.65
+            spStroke.Parent = statusPill
+
+            local spDot = Instance.new("Frame")
+            spDot.AnchorPoint = Vector2.new(0, 0.5)
+            spDot.Position = UDim2.new(0, 9, 0.5, 0)
+            spDot.Size = UDim2.fromOffset(6, 6)
+            spDot.BackgroundColor3 = Theme.Accents.Green
+            spDot.BorderSizePixel = 0
+            spDot.ZIndex = 14
+            spDot.Parent = statusPill
+
+            local spDotC = Instance.new("UICorner")
+            spDotC.CornerRadius = UDim.new(1, 0)
+            spDotC.Parent = spDot
+
+            local spLbl = Instance.new("TextLabel")
+            spLbl.BackgroundTransparency = 1
+            spLbl.Position = UDim2.fromOffset(20, 0)
+            spLbl.Size = UDim2.new(1, -24, 1, 0)
+            spLbl.Font = Enum.Font.GothamBold
+            spLbl.Text = "ONLINE"
+            spLbl.TextColor3 = Theme.Accents.Green
+            spLbl.TextSize = 10
+            spLbl.TextXAlignment = Enum.TextXAlignment.Left
+            spLbl.ZIndex = 14
+            spLbl.Parent = statusPill
+
+            local unsubProfile = Theme.Subscribe(function(state, pal)
+                if helloLbl and helloLbl.Parent then helloLbl.TextColor3 = pal.TextPrimary end
+                if metaLbl and metaLbl.Parent then metaLbl.TextColor3 = pal.TextSecondary end
+                if avStroke and avStroke.Parent then avStroke.Color = state.Accent end
+            end)
+            helloLbl.TextColor3 = Theme.GetPalette().TextPrimary
+            metaLbl.TextColor3 = Theme.GetPalette().TextSecondary
+            Window:OnCleanup(unsubProfile)
+        end
 
         -- Live 4-Tile Liquid Glass KPI Stat Grid
         local statGrid = HomeTab:AddStatGrid({
@@ -7668,14 +7825,15 @@ __modules["Hub"] = function()
             { Key = "ping", Label = "Ping", Value = "-- ms", Icon = "wifi", Color = Theme.Accents.Cyan },
             { Key = "mem", Label = "Memory", Value = "-- MB", Icon = "cpu", Color = Theme.Accents.Purple },
             { Key = "players", Label = "Players", Value = tostring(#Services.Players:GetPlayers()), Icon = "users", Color = Theme.Accents.Blue },
-        }, { Height = 64 })
+        }, { Height = 58 })
 
-        -- Quick Actions Glass Button Group
+        -- Quick Actions Glass Button Group (compact so Profile + Stats + Actions fit above the fold!)
         local quickCard = HomeTab:AddCard({
             Title = "Quick Actions",
-            Subtitle = "Related Reconnect actions share one piece of glass.",
             Icon = "bolt",
             Badge = "TOOLS",
+            PaddingTop = 10,
+            PaddingBottom = 10,
         })
         quickCard:AddButtonGroup({
             { Text = "Rejoin", Icon = "refresh", Callback = rejoinServer },
@@ -7692,7 +7850,7 @@ __modules["Hub"] = function()
                     end
                 end,
             },
-        }, { FullWidth = true, Height = 36 })
+        }, { FullWidth = true, Height = 34 })
 
         -- Quick Synced Toggles Card on Home
         do
@@ -8646,7 +8804,58 @@ __modules["Hub"] = function()
             end
         end))
 
-        -- Lightweight 1 Hz telemetry loop
+        -- Lightweight 1 Hz telemetry loop (with immediate initial sample & mobile executor fallback)
+        local function sampleTelemetry(fps)
+            local pingMs = 0
+            pcall(function()
+                local item = Services.Stats.Network.ServerStatsItem["Data Ping"]
+                if item then pingMs = math.floor(item:GetValue() + 0.5) end
+            end)
+            if pingMs <= 0 then
+                pcall(function()
+                    pingMs = math.floor(localPlayer:GetNetworkPing() * 1000 + 0.5)
+                end)
+            end
+
+            local memMb = 0
+            pcall(function()
+                memMb = math.floor(Services.Stats:GetTotalMemoryUsageMb() + 0.5)
+            end)
+            if memMb <= 0 then
+                pcall(function()
+                    memMb = math.floor(gcinfo() / 1024 + 0.5)
+                end)
+            end
+
+            local fpsCol = fps >= 50 and Theme.Accents.Green or (fps >= 30 and Theme.Accents.Orange or Theme.Accents.Red)
+            local pingCol = pingMs <= 90 and Theme.Accents.Cyan or (pingMs <= 180 and Theme.Accents.Orange or Theme.Accents.Red)
+            local plCount = #Services.Players:GetPlayers()
+            local maxPl = Services.Players.MaxPlayers
+
+            statGrid:Set("fps", tostring(fps), fpsCol)
+            statGrid:Set("ping", tostring(pingMs) .. " ms", pingCol)
+            statGrid:Set("mem", tostring(memMb) .. " MB", Theme.Accents.Purple)
+            statGrid:Set("players", tostring(plCount) .. (maxPl > 0 and ("/" .. tostring(maxPl)) or ""), Theme.Accents.Blue)
+
+            Window:SetPillStatus(tostring(fps) .. " FPS", fpsCol)
+
+            fpsBar:Set(math.clamp(fps / 60, 0, 1), tostring(fps) .. " FPS")
+            pingBar:Set(math.clamp(pingMs / 250, 0, 1), tostring(pingMs) .. " ms")
+            memBar:Set(math.clamp(memMb / 1500, 0, 1), tostring(memMb) .. " MB")
+
+            local spStats = Spring.GetStats()
+            telemetryLbl:Set(string.format(
+                "Spring step: %.2f ms  •  Active springs: %d  •  Glass elements: %d  •  Mode: %s (%s)",
+                spStats.lastStepMs,
+                spStats.activeSprings,
+                Glass.GetElementCount(),
+                Theme.State.Appearance,
+                Theme.State.ResolvedMode
+            ))
+        end
+
+        sampleTelemetry(60)
+
         local frameCount = 0
         local lastSample = os.clock()
         table.insert(runtime.conns, Services.RunService.RenderStepped:Connect(function()
@@ -8656,43 +8865,7 @@ __modules["Hub"] = function()
                 local fps = math.floor(frameCount / (now - lastSample) + 0.5)
                 frameCount = 0
                 lastSample = now
-
-                local pingMs = 0
-                pcall(function()
-                    local item = Services.Stats.Network.ServerStatsItem["Data Ping"]
-                    if item then pingMs = math.floor(item:GetValue() + 0.5) end
-                end)
-
-                local memMb = 0
-                pcall(function()
-                    memMb = math.floor(Services.Stats:GetTotalMemoryUsageMb() + 0.5)
-                end)
-
-                local fpsCol = fps >= 50 and Theme.Accents.Green or (fps >= 30 and Theme.Accents.Orange or Theme.Accents.Red)
-                local pingCol = pingMs <= 90 and Theme.Accents.Cyan or (pingMs <= 180 and Theme.Accents.Orange or Theme.Accents.Red)
-                local plCount = #Services.Players:GetPlayers()
-                local maxPl = Services.Players.MaxPlayers
-
-                statGrid:Set("fps", tostring(fps), fpsCol)
-                statGrid:Set("ping", tostring(pingMs) .. " ms", pingCol)
-                statGrid:Set("mem", tostring(memMb) .. " MB", Theme.Accents.Purple)
-                statGrid:Set("players", tostring(plCount) .. (maxPl > 0 and ("/" .. tostring(maxPl)) or ""), Theme.Accents.Blue)
-
-                Window:SetPillStatus(tostring(fps) .. " FPS", fpsCol)
-
-                fpsBar:Set(math.clamp(fps / 60, 0, 1), tostring(fps) .. " FPS")
-                pingBar:Set(math.clamp(pingMs / 250, 0, 1), tostring(pingMs) .. " ms")
-                memBar:Set(math.clamp(memMb / 1500, 0, 1), tostring(memMb) .. " MB")
-
-                local spStats = Spring.GetStats()
-                telemetryLbl:Set(string.format(
-                    "Spring step: %.2f ms  •  Active springs: %d  •  Glass elements: %d  •  Mode: %s (%s)",
-                    spStats.lastStepMs,
-                    spStats.activeSprings,
-                    Glass.GetElementCount(),
-                    Theme.State.Appearance,
-                    Theme.State.ResolvedMode
-                ))
+                sampleTelemetry(fps)
             end
         end))
 
